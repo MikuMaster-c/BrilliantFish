@@ -83,3 +83,9 @@ def test_public_aggregates_match_across_studies():
     assert r["posthoc_ablation"]["levels"]["1500"]["setup_only"]["reconstructed"]["wins"] == 52
     assert r["opening"]["reachability"]["target"]["reachable"] == 7
     assert sum(s["changed_roots_d16"] for s in r["learning_curve"]["strata"].values()) == 133
+
+
+def test_cpu_launch_does_not_need_pytest_to_supply_packaging():
+    manifest = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+    learn = manifest["optional-dependencies"]["learn"]
+    assert {"packaging", "torch", "safetensors"} <= {item.split("==", 1)[0] for item in learn}

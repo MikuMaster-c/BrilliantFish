@@ -22,6 +22,7 @@ dev = [
     { name = "ruff" },
 ]
 learn = [
+    { name = "packaging" },
     { name = "safetensors" },
     { name = "torch", version = "2.9.1", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "sys_platform == 'darwin'" },
     { name = "torch", version = "2.9.1+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "sys_platform != 'darwin'" },
@@ -31,6 +32,7 @@ learn = [
 requires-dist = [
     { name = "fastchess", specifier = "==0.1.2" },
     { name = "numpy", specifier = "==1.26.4" },
+    { name = "packaging", marker = "extra == 'learn'", specifier = "==26.4" },
     { name = "pytest", marker = "extra == 'dev'", specifier = "==8.4.2" },
     { name = "ruff", marker = "extra == 'dev'", specifier = "==0.15.8" },
     { name = "safetensors", marker = "extra == 'learn'", specifier = "==0.7.0" },
