@@ -219,7 +219,9 @@ class ProofPlayer:
                 deadline is not None and perf_counter() >= deadline
             )
 
-        if not expired() and (stored := self.plan.follow(pos)):
+        # Stopping new search must not discard an already verified mating line.
+        # The continuation rechecks the history and has zero search nodes.
+        if stored := self.plan.follow(pos):
             return Extension(stored, 0)
         base = choose(
             pos,

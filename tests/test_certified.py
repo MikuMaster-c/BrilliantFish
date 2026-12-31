@@ -69,3 +69,30 @@ def test_configuration():
         ProofPlayer("unknown")
     assert make_player(None, None, None) is None
     assert make_player("forcing", None, None)
+
+
+@pytest.mark.parametrize(
+    "fen,first,reply,continuation",
+    [
+        ("7k/2r5/7p/4P1p1/1Q3p2/5P1r/PPq2PR1/KR6 b - - 4 48", "c2b1", "a1b1", "h3h1"),
+        (
+            "1nkr1qnr/1pp5/p2b1p2/3N2p1/2B1P1p1/4B3/PPPNQPP1/R3R1K1 b - - 1 15",
+            "h8h1",
+            "g1h1",
+            "f8h6",
+        ),
+    ],
+)
+def test_verified_continuation_survives_zero_time_and_stop(fen, first, reply, continuation):
+    root = Position(fen)
+    player = ProofPlayer("forcing")
+    trial = player.decide(root, model=None, depth=2, nodes=6000, shared_limit=True)
+    assert trial.certificate and trial.selected.move == first
+    pos = root.play(first).play(reply)
+    stop = Event()
+    stop.set()
+    for limits in ({"movetime_ms": 0}, {"stop": stop}):
+        result = player.decide(pos, model=None, depth=2, nodes=1, shared_limit=True, **limits)
+        assert result.selected.reason == "proof_continuation"
+        assert result.selected.move == continuation
+        assert result.spent == result.selected.nodes == 0
