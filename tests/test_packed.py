@@ -240,3 +240,18 @@ def test_corruption_and_invalid_shapes_fail_closed(
         _write_manifest(dest, meta)
     with pytest.raises(ValueError, match=reason):
         packed.read(dest, {"train"})
+
+
+def test_published_stage_inherits_the_destination_parent(tmp_path, monkeypatch):
+    dest = tmp_path / "shared" / "snapshot"
+    source = _source(tmp_path)
+    original = packed._build
+
+    def check(source, stage, db):
+        assert stage.parent.resolve() == dest.parent.resolve()
+        assert stage != dest and not dest.exists()
+        return original(source, stage, db)
+
+    monkeypatch.setattr(packed, "_build", check)
+    packed.pack(source, dest)
+    assert list(dest.parent.iterdir()) == [dest]

@@ -144,16 +144,25 @@ def pack(source: Path, dest: Path) -> dict:
         raise FileExistsError(dest)
     dest.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(prefix=".bf-pack-", dir=dest.parent) as root:
-        stage = Path(root) / "cache"
+        # A child of TemporaryDirectory on Windows inherits the producing
+        # account's private ACL. A rename would keep that ACL permanently.
+        # Create the publishable directory alongside its final destination.
+        stage = dest.parent / (Path(root).name + "-cache")
         stage.mkdir()
-        with closing(sqlite3.connect(Path(root) / "owners.sqlite")) as db, db:
-            manifest = _build(source, stage, db)
-        write_json(stage / "manifest.json", manifest)
-        checksum = digest(stage / "manifest.json")
-        write_bytes(stage / "manifest.sha256", (checksum + "\n").encode("ascii"))
-        if os.path.lexists(dest):
-            raise FileExistsError(dest)
-        stage.rename(dest)
+        try:
+            with closing(sqlite3.connect(Path(root) / "owners.sqlite")) as db, db:
+                manifest = _build(source, stage, db)
+            write_json(stage / "manifest.json", manifest)
+            checksum = digest(stage / "manifest.json")
+            write_bytes(stage / "manifest.sha256", (checksum + "\n").encode("ascii"))
+            if os.path.lexists(dest):
+                raise FileExistsError(dest)
+            stage.rename(dest)
+        except BaseException:
+            # Only return the stage created here to our private scratch area.
+            if stage.resolve().parent == dest.parent.resolve() and stage.is_dir():
+                stage.rename(Path(root) / "partial")
+            raise
     return manifest
 
 
