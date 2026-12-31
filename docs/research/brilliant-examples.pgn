@@ -1,0 +1,46 @@
+[Event "Speed Chess Championship 2024 - excerpt"]
+[Site "https://www.chess.com/game/live/116809227645"]
+[Date "2024.08.07"]
+[Round "?"]
+[White "Niemann, Hans Moke"]
+[Black "So, Wesley"]
+[Result "*"]
+[SetUp "1"]
+[FEN "r2r1bk1/7p/2pPppp1/p1n5/P1Pp4/1P5P/3B1PP1/1R2RBK1 w - - 2 25"]
+[Source "https://www.chess.com/news/view/2024-speed-chess-championship-qf-so-niemann"]
+
+25. Bxa5 $3 {Chess.com reported a Brilliant label for this move.}
+25... Rxa5 26. b4 {The pawn attacks both the rook on a5 and the knight on c5.}
+26... e5 (26... Bxd6 27. bxa5 Bc7 {Stockfish 19 alternative.})
+27. bxa5 Bxd6 *
+
+[Event "BrilliantFish B - premature knight capture"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "White"]
+[Black "Black"]
+[Result "*"]
+[SetUp "1"]
+[FEN "r2qkbnr/ppp2ppp/2np4/4p3/2B1P1b1/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 4 5"]
+
+{Analysis only. No Chess.com label.}
+5. Nxe5 (5. h3 {Drive the bishop away first.})
+5... Nxe5 {The knight also guards the bishop on g4.}
+(5... Bxd1 6. Bxf7+ Ke7 7. Nd5#)
+6. Be2 Bxe2 7. Qxe2 *
+
+[Event "BrilliantFish C - knight capture after h3 and Bh5"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "White"]
+[Black "Black"]
+[Result "*"]
+[SetUp "1"]
+[FEN "r2qkbnr/ppp2ppp/2np4/4p2b/2B1P3/2N2N1P/PPPP1PP1/R1BQK2R w KQkq - 1 6"]
+
+{Analysis only. No Chess.com label.}
+6. Nxe5 Nxe5 {This time the knight cannot protect the bishop on h5.}
+(6... Bxd1 7. Bxf7+ Ke7 8. Nd5#)
+7. Qxh5 Nxc4 8. Qb5+ c6 9. Qxc4 *

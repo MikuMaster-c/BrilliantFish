@@ -10,6 +10,10 @@ BrilliantFish 是一个国际象棋 AI 实验项目，目标是在保持胜算�
 
 项目处于规划阶段。精彩着法的判定标准将由项目自行定义。
 
+## 调研记录
+
+- [Chess.com 怎样判定精彩着法（!!）](docs/research/chesscom-brilliant.md) · [三组复盘棋谱](docs/research/brilliant-examples.pgn)
+
 ## 许可证
 
 本项目采用 [MIT + NO CLAUDE License 1.0](LICENSE)（`LicenseRef-MITNC-1.0`）。第 2 条将 Anthropic 及条款定义的相关主体排除在授权范围之外。其他使用者可按条款商用和再分发。
