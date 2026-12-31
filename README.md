@@ -59,6 +59,6 @@ $model = 'runs/pilot/student/best.safetensors'
 
 ## 许可证
 
-本项目自有部分采用 [MIT + NO CLAUDE License 1.0](LICENSE)（`LicenseRef-MITNC-1.0`）。第 2 条将 Anthropic 及条款定义的相关主体排除在授权范围之外。其他使用者可按条款商用和再分发。
+BrilliantFish 的自有代码、文档和随本项目发布的自训权重采用 [MITFC-1.0](LICENSE)（`LicenseRef-MITFC-1.0`）。这是源码可用许可。遵守条款可使用、修改、商用和分发。不得直接或间接交给 Claude 等受限系统处理，个人自用、第三方转发和零留存推理也在限制范围内。
 
-[上游 v1.0 原文](https://github.com/the-shop/mitnc/blob/5230ebdd3ca877695d18482a0c079fd1074df595/LICENSE)仅替换了版权署名。第三方引擎、依赖和资料按各自的许可或使用条款处理。
+分发时须保留 [LICENSE](LICENSE)、[NOTICE](NOTICE) 和适用的署名。[MITFC 发布版原文](https://github.com/MikuMaster-c/MITFC/tree/MITFC-1.0)由 MikuMaster-c 发布。NOTICE 保留上游许可文本的署名与条件。第三方引擎、依赖和资料仍适用各自条款。此前按旧版许可取得的授权不受本次切换影响。

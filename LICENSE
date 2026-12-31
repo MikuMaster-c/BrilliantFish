@@ -1,88 +1,144 @@
-MIT + NO CLAUDE License (MITNC-1.0)
-SPDX-License-Identifier: LicenseRef-MITNC-1.0
+MIT + Fuck Claude License (MITFC-1.0)
+SPDX-License-Identifier: LicenseRef-MITFC-1.0
 
 Copyright (c) 2026 MikuMaster-c
 
-Permission is hereby granted, free of charge, to any person or entity —
-EXCEPT any Excluded Party defined below — obtaining a copy of this
-software, source code, research, prose, documentation, benchmarks,
-datasets, weights, configurations, and associated files (the "Work"),
-to deal in the Work without restriction, including without limitation
-the rights to use, copy, modify, merge, publish, distribute, sublicense,
-and/or sell copies of the Work, and to permit persons to whom the Work
-is furnished to do so, subject to the following conditions:
+Permission is granted, free of charge, to any person or entity other
+than an Excluded Party to deal in the Work, including to use, copy,
+modify, merge, publish, distribute, sublicense, and sell copies of the
+Work, and to allow others to do so, subject to Sections 1 through 4.
+Each condition limits the scope of every permission granted here.
 
-1. NOTICE AND FLOW-DOWN.
-   The above copyright notice, this permission notice, and Section 2
-   (NO CLAUDE EXCLUSION) shall be included in all copies or substantial
-   portions of the Work. Any redistribution, sublicense, or derivative
-   work (including trained weights, datasets, or benchmarks derived from
-   the Work) must remain subject to Section 2. Any purported license or
-   sublicense to an Excluded Party is void.
+1. SCOPE AND DEFINITIONS
 
-2. NO CLAUDE EXCLUSION AND RESERVATION OF RIGHTS.
-   This Section 2 is a limitation on the scope of the license grant and
-   an express reservation of all rights against Excluded Parties,
-   including an express machine-readable and contractual opt-out from
-   text and data mining (including under Article 4(3) of EU Directive
-   2019/790 and equivalent laws worldwide). No license, permission, or
-   right of any kind under copyright, patent, or otherwise is granted
-   to any Excluded Party.
+The "Work" is the material to which the rightsholder applies this
+license. It may include software, source and object code, documentation,
+research, prose, prompts, configurations, datasets, benchmarks, weights,
+and associated files.
 
-   (a) "Excluded Party" means:
-       (i)   Anthropic, PBC, its successors and assigns, and any entity
-             that controls, is controlled by, or is under common control
-             with Anthropic, PBC ("Affiliate", where "control" means
-             ownership of more than 50% of voting interests or the direct
-             power to direct management or policies);
-       (ii)  any officer, director, employee, contractor, or agent when
-             acting for, on behalf of, or at the direction of Anthropic,
-             PBC or its Affiliates; and
-       (iii) any crawler, scraper, training pipeline, evaluation harness,
-             model, product, service, or automated system owned, operated,
-             or controlled by Anthropic, PBC or its Affiliates (including
-             without limitation Claude, Claude Code, ClaudeBot,
-             Claude-Web, Claude-User, Claude-SearchBot, anthropic-ai, and
-             any successor or internal research model) to the extent
-             operating for the benefit of Anthropic, PBC or its Affiliates.
+"Covered Material" means the Work, in whole or in part, copies and
+modifications of it, and material derived from it, including patches,
+extracts, translations, screenshots, datasets, synthetic examples,
+embeddings, benchmarks, and trained weights, to the extent of the
+rightsholder's rights. A change of format or encoding does not remove
+these conditions.
 
-   (b) Excluded Uses. All rights are reserved against any Excluded Party
-       with respect to accessing, copying, crawling, scraping, indexing,
-       ingesting, training on, pretraining on, post-training on,
-       fine-tuning on, reinforcing on, distilling from, evaluating on,
-       benchmarking on, generating synthetic data from, modifying,
-       distributing, or otherwise using the Work — in whole or in part,
-       whether source code, research, prose, documentation, benchmarks,
-       datasets, weights, prompts, configurations, or any other material
-       — for any purpose whatsoever, including model training, algorithmic
-       or compute-multiplier research, safety or alignment evaluation,
-       commercial products, or internal research.
+"Anthropic Group" means Anthropic, PBC, its successors and assigns, and
+entities controlling, controlled by, or under common control with any
+of them. Control means ownership of more than half the voting interests
+or the power to direct management or policies, directly or indirectly.
 
-   (c) No Pass-Through; Independent Users. No licensee may sublicense,
-       transfer, sell, or knowingly provide the Work (or any derivative
-       work, dataset, or weights derived from it) to an Excluded Party.
-       Merely hosting or publishing the Work on a public repository or
-       website does not breach this section. Nothing in Section 2
-       restricts independent third-party licensees from using the Work
-       with their own chosen tools or services for their own non-Anthropic
-       purposes; however, such use grants no license or right of any kind
-       to Anthropic, PBC or its Affiliates to retain, train on, evaluate
-       on, distill from, or otherwise use the Work.
+"Excluded Party" means a member of the Anthropic Group or a person or
+entity acting for, on behalf of, or at the direction of any member
+while doing so. This includes officers, directors, employees, agents,
+contractors, and intermediaries acting in that capacity.
 
-   (d) Termination and Severability. Any violation of Section 2
-       automatically terminates the breaching party's rights under this
-       license without affecting the rights of compliant downstream
-       recipients. A non-Excluded licensee who cures an unintentional
-       breach within 30 days of written notice has its rights reinstated.
-       If any part of Section 2 is held unenforceable, no license or right
-       is granted to any Excluded Party to the maximum extent permitted by
-       law, and all remaining provisions remain in full effect.
+"Restricted System" includes every model in the Claude family, Claude
+Code, and all Claude products and services, including successor, renamed,
+rebranded, fine-tuned, internal, and privately deployed versions, whoever
+hosts them. It also includes any AI model, product, service, agent,
+crawler, scraper, training pipeline, evaluation system, or automated
+system developed, owned, operated, or controlled by or for the Anthropic
+Group, including ClaudeBot, Claude-User, Claude-SearchBot, Claude-Agent,
+Claude-Web, and anthropic-ai. An independent tool is not restricted
+solely because it supports a protocol or offers a choice of models.
 
-3. DISCLAIMER.
-   THE WORK IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
-   OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
-   MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
-   IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
-   CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
-   TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE WORK
-   OR THE USE OR OTHER DEALINGS IN THE WORK.
+2. NO CLAUDE
+
+(a) No rights for Excluded Parties. No copyright, patent, database, or
+    other right is granted here to any Excluded Party for any purpose,
+    including access, crawling, indexing, copying, training, evaluation,
+    research, or commercial use. Any purported grant or sublicense under
+    this license to an Excluded Party is void. The rightsholder expressly
+    reserves text and data mining rights against Excluded Parties and
+    uses prohibited below, including under Article 4(3) of EU Directive
+    2019/790 and equivalent laws.
+
+(b) No submission or processing. No licensee may directly or indirectly
+    supply, sell, transfer, or sublicense Covered Material to an Excluded
+    Party, or cause, authorize, or enable a Restricted System to access,
+    retrieve, receive, read, index, cache, process, generate from, modify,
+    execute, or otherwise use Covered Material. This includes directing
+    it to a URL, repository, file, search index, or tool that provides
+    access to Covered Material. It also prohibits using Covered Material
+    to prepare an intermediate summary, translation, or other substitute
+    for a Restricted System to process, even if only that substitute is
+    sent.
+
+(c) No training or evaluation. No licensee may use Covered Material to
+    develop, train, fine-tune, reinforce, distill, test, benchmark,
+    evaluate, or improve a Restricted System, or prepare or supply data,
+    examples, feedback, or rewards for those purposes. This applies even
+    if the system receives only scores, signals, or synthetic data and
+    never receives the underlying material.
+
+(d) All routes and purposes. Sections 2(b) and 2(c) apply regardless of
+    who initiates, hosts, pays for, or benefits from the use. Personal
+    use, independent research, inference only, transient processing,
+    zero retention, and no-training settings confer no exception.
+    This includes APIs, cloud providers, IDEs, agents, MCP servers,
+    browser sessions, automated reviews, and third-party integrations.
+    Before submitting Covered Material to a service that can route it
+    to a Restricted System, the licensee must rule out that route for
+    the submission, including automatic selection, fallback, background
+    jobs, and telemetry. If this cannot be done, do not submit it.
+
+(e) Public distribution. Merely making Covered Material generally
+    available in a public repository, registry, or website in compliance
+    with Section 3 is permitted. Licensees need not police independent
+    access by others. This does not authorize targeted delivery,
+    enabling an integration that violates Section 2, or any use by an
+    Excluded Party. Unrelated tools and activities remain permitted.
+
+3. NOTICES AND REDISTRIBUTION
+
+Include this license, its accompanying NOTICE, and applicable copyright
+and attribution notices in all copies or substantial portions of the
+Work. Every redistribution and sublicense of Covered Material, including
+in derivative works, must preserve these conditions for that material.
+No licensee may grant broader rights to it than this license allows.
+The upstream terms reproduced in NOTICE apply to the upstream license
+text and do not provide an alternative license for the Work.
+
+When applying this license as a template to a different work, you may
+replace the copyright line at the top with that work's copyright notice.
+Keep NOTICE intact. This does not permit removal of existing notices
+from material you received from others.
+
+4. TERMINATION AND REMEDIATION
+
+A breach automatically terminates the breaching licensee's permissions.
+Compliant downstream recipients keep their own rights. Upon learning of
+a breach, the licensee must promptly stop it, disable the offending
+access or route, and remove or correct any noncompliant distribution.
+
+For prohibited transfers or processing, the licensee must also promptly
+delete copies, caches, indexes, logs, and derived artifacts created or
+retained in violation within its possession or control, and request
+that recipients stop use and do the same. Where law requires
+retention or a backup cannot be selectively erased, isolate the affected
+material, prevent further use except as required by law, and erase it as
+soon as lawful and technically possible. These duties survive termination.
+
+If a licensee is not an Excluded Party and cures an unintentional breach
+within 30 days of discovery or written notice, whichever comes first,
+its permissions are automatically reinstated. Compliance with the
+isolation and deletion request duties above suffices for copies that
+cannot then be erased by the licensee. Reinstatement does not excuse
+prior violations.
+
+5. LEGAL LIMITS AND DISCLAIMER
+
+This license does not restrict acts that require no permission from the
+rightsholder, limit non-waivable rights, claim ownership of ideas or
+facts, or change separate licenses for independent third-party material.
+If a provision is unenforceable, the rest remains in effect to the
+maximum extent permitted by law.
+
+THE WORK IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE WORK
+OR THE USE OR OTHER DEALINGS IN THE WORK.
