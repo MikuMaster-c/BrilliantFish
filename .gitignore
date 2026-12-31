@@ -34,3 +34,13 @@ Thumbs.db
 *.safetensors
 *.onnx
 *.log
+
+# Packaging, local environment and private experiment inputs
+*.egg-info/
+build/
+dist/
+*.part.zst
+*.npz
+*.sqlite*
+*.tmp
+.coverage
