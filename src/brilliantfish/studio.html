@@ -1,0 +1,1628 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="data:," />
+    <title>BrilliantFish · 离线棋室</title>
+    <style>
+      :root {
+        --ink: #172f29;
+        --faint: #586b61;
+        --sub: #e6ebe4;
+        --line: #d9e0d7;
+        --paper: #f5f6f0;
+        --dark: #568375;
+        --tile: #f3ecd7;
+        --green: #145943;
+        --gold: #dcab5d;
+        --size: min(65vw, calc(100vh - 231px), 656px);
+        --radius: 14px;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body,
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      body {
+        color: var(--ink);
+        background: var(--paper);
+        font:
+          15px/1.55 "Segoe UI",
+          system-ui,
+          "Microsoft YaHei",
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      button,
+      select {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+        background: none;
+        border: none;
+        padding: 0;
+      }
+      button:disabled,
+      select:disabled {
+        opacity: 0.38;
+        cursor: default;
+      }
+      button:focus-visible,
+      select:focus-visible,
+      a:focus-visible {
+        outline: 3px solid #c28726;
+        outline-offset: 3px;
+      }
+      button {
+        transition:
+          background-color 0.12s,
+          color 0.12s,
+          box-shadow 0.12s;
+      }
+      button svg {
+        width: 19px;
+        height: 19px;
+        display: block;
+        pointer-events: none;
+        stroke: currentColor;
+        fill: none;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-width: 1.8;
+      }
+      a {
+        color: var(--green);
+        text-underline-offset: 3px;
+      }
+      header {
+        height: 78px;
+        border-bottom: 1px solid var(--line);
+        background: #fbfcf7;
+      }
+      .head {
+        max-width: 1280px;
+        margin: auto;
+        padding: 0 4%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 100%;
+        gap: 20px;
+      }
+      .brand,
+      .pill,
+      .row,
+      .inline,
+      .bar,
+      .seat,
+      nav,
+      .steps,
+      .ctrl,
+      .whitebar {
+        display: flex;
+        align-items: center;
+      }
+      .brand {
+        gap: 10px;
+        font:
+          700 28px Georgia,
+          serif;
+        letter-spacing: -1.35px;
+        color: #174635;
+      }
+      .brand svg {
+        width: 40px;
+        height: 40px;
+      }
+      nav {
+        gap: 5px;
+        background: #e9eee7;
+        border-radius: 13px;
+        padding: 4px;
+      }
+      nav button {
+        font-weight: 600;
+        color: var(--faint);
+        padding: 8px 21px;
+        font-size: 14px;
+        border-radius: 10px;
+      }
+      nav button.on {
+        background: white;
+        color: var(--green);
+        box-shadow: 0 1px 4px #152b241f;
+      }
+      .em {
+        font:
+          italic 700 1.3em Georgia,
+          serif;
+        color: var(--green);
+        margin-right: 6px;
+      }
+      .pill {
+        gap: 8px;
+        font-size: 13px;
+        color: var(--faint);
+      }
+      .dot {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #31815a;
+      }
+      main {
+        width: fit-content;
+        display: grid;
+        grid-template-columns: minmax(404px, var(--size)) minmax(338px, 368px);
+        align-items: center;
+        gap: clamp(28px, 4vw, 62px);
+        margin: clamp(14px, 2.4vh, 36px) auto 0;
+      }
+      .seat {
+        height: 44px;
+        gap: 10px;
+        font-size: 15px;
+        font-weight: 650;
+      }
+      .seat small {
+        font-size: 12px;
+        color: var(--faint);
+        font-weight: 400;
+        margin-left: auto;
+      }
+      .mark {
+        width: 21px;
+        height: 21px;
+        border: 2px solid #1c342e;
+        border-radius: 50%;
+        background: #fffdf6;
+        box-shadow: inset 0 0 0 3px #ffffff40;
+      }
+      .mark.dark {
+        background: #1f3631;
+        box-shadow: inset 0 0 0 2px #ffffff0f;
+      }
+      .seat.active small {
+        color: var(--green);
+        font-weight: 600;
+      }
+      #board {
+        aspect-ratio: 1;
+        overflow: hidden;
+        border-radius: var(--radius);
+        box-shadow:
+          0 8px 24px #193c3512,
+          0 0 0 1px #2646321f;
+        position: relative;
+        user-select: none;
+        display: grid;
+        grid-template-columns: repeat(8, 1fr);
+        grid-template-rows: repeat(8, 1fr);
+        isolation: isolate;
+        container-type: inline-size;
+      }
+      .sq {
+        display: grid;
+        place-items: center;
+        position: relative;
+        background: var(--tile);
+        touch-action: manipulation;
+      }
+      .sq.draggable {
+        touch-action: none;
+        cursor: grab;
+      }
+      .sq.draggable:active {
+        cursor: grabbing;
+      }
+      .sq.deep {
+        background: var(--dark);
+      }
+      .sq.last {
+        background: #efdf90;
+      }
+      .sq.deep.last {
+        background: #a8b658;
+      }
+      .sq.chosen {
+        box-shadow: inset 0 0 0 4px #e2a039;
+        background: #fad479;
+      }
+      .sq.checked {
+        background: radial-gradient(circle, #ef9b83 15%, #d66454 100%);
+      }
+      .sq:focus-visible {
+        outline-offset: -4px;
+        z-index: 1;
+      }
+      .sq.target:after {
+        content: "";
+        position: absolute;
+        width: 29%;
+        height: 29%;
+        border-radius: 50%;
+        background: #0d3b3394;
+      }
+      .sq.capture:after {
+        width: 83%;
+        height: 83%;
+        background: none;
+        border: 4px solid #0f4d3c9c;
+      }
+      .sq.hint {
+        box-shadow: inset 0 0 0 4px #e5b04c;
+      }
+      .sq .piece {
+        width: 87%;
+        height: 87%;
+        stroke: none;
+        filter: drop-shadow(0px 1.6px 0px #18271a22);
+      }
+      .sq span {
+        position: absolute;
+        left: 5%;
+        top: 2%;
+        font:
+          600 2cqw/1.3 "Segoe UI",
+          sans-serif;
+        color: #477564;
+        pointer-events: none;
+      }
+      .sq.deep span {
+        color: #f6f3de;
+      }
+      .sq span.file {
+        left: auto;
+        top: auto;
+        right: 5%;
+        bottom: 2%;
+      }
+      .sq.last span,
+      .sq.hint span,
+      .sq.chosen span {
+        color: #615633;
+      }
+      .panel {
+        background: #fff;
+        border-radius: 20px;
+        border: 1px solid var(--line);
+        box-shadow: 0 8px 20px #122c2012;
+        min-width: 0;
+        overflow: hidden;
+      }
+      .section {
+        padding: 24px 25px;
+      }
+      .section + .section,
+      .section + .panel-bottom {
+        border-top: 1px solid #e6ebe5;
+      }
+      .section.tight {
+        padding-top: 18px;
+        padding-bottom: 18px;
+      }
+      .row {
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .kicker {
+        font-weight: 650;
+        color: var(--green);
+        font-size: 13px;
+        letter-spacing: 0.04em;
+      }
+      h1,
+      h2 {
+        font-size: 25px;
+        letter-spacing: -0.5px;
+        line-height: 1.34;
+        margin: 10px 0;
+      }
+      h3 {
+        font-size: 14px;
+      }
+      .desc {
+        font-size: 14px;
+        color: var(--faint);
+        line-height: 1.75;
+      }
+      .muted {
+        color: var(--faint);
+        font-size: 12px;
+      }
+      .primary,
+      .soft,
+      .icon,
+      .ctrl button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        font-weight: 600;
+        min-height: 42px;
+        font-size: 14px;
+        border-radius: 10px;
+      }
+      .primary {
+        background: var(--green);
+        color: #fff;
+        padding: 10px 18px;
+      }
+      .primary:hover:not(:disabled) {
+        background: #0b4935;
+      }
+      .soft {
+        background: #edf2ed;
+        color: #275345;
+        padding: 9px 15px;
+      }
+      .icon,
+      .ctrl button {
+        width: 38px;
+        min-height: 38px;
+        color: var(--faint);
+      }
+      .soft:hover:not(:disabled),
+      .icon:hover:not(:disabled),
+      .ctrl button:hover:not(:disabled),
+      .plain:hover {
+        background: #e1ece4;
+        color: #103e2d;
+      }
+      .segment {
+        display: grid;
+        background: #f1f4ef;
+        gap: 4px;
+        padding: 4px;
+        border-radius: 12px;
+        grid-template-columns: 1fr 1fr;
+      }
+      .segment button {
+        border: 1px solid transparent;
+        border-radius: 9px;
+        padding: 8px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        justify-content: center;
+        font-size: 14px;
+        font-weight: 600;
+        color: #56675f;
+      }
+      .segment button.selected {
+        color: var(--green);
+        background: #fff;
+        border-color: #c8d9cb;
+        box-shadow: 0 2px 5px #2c402210;
+      }
+      .segment button:disabled {
+        opacity: 1;
+        cursor: default;
+      }
+      .segment .mark {
+        width: 15px;
+        height: 15px;
+        border-width: 1.5px;
+      }
+      .config label {
+        display: block;
+        font-size: 13px;
+        margin-bottom: 7px;
+        font-weight: 650;
+      }
+      .config label:not(:first-child) {
+        margin-top: 16px;
+      }
+      #mode-note {
+        margin-top: 12px;
+        min-height: 38px;
+      }
+      #history {
+        max-height: 156px;
+        overflow: auto;
+        margin-top: 10px;
+        scrollbar-width: thin;
+      }
+      #history:empty {
+        min-height: 40px;
+        background: linear-gradient(#f8faf6, #f8faf6);
+        border-radius: 8px;
+        display: grid;
+        place-items: center;
+      }
+      #history:empty:after {
+        content: "落子后，棋谱会显示在这里";
+        color: #708075;
+        font-size: 13px;
+      }
+      .turn {
+        display: grid;
+        grid-template-columns: 38px 1fr 1fr;
+        align-items: center;
+        font:
+          600 15px/2.2 Georgia,
+          serif;
+      }
+      .turn span:first-child {
+        color: #789083;
+        font-size: 13px;
+        text-align: center;
+        font-weight: 400;
+      }
+      .turn span {
+        border-radius: 6px;
+        padding-left: 5px;
+      }
+      .turn:nth-child(odd) {
+        background: #f5f7f3;
+      }
+      .panel-bottom {
+        padding: 18px 25px;
+        display: flex;
+        gap: 9px;
+      }
+      .panel-bottom button {
+        flex: 1;
+      }
+      .case-control {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .case-control select {
+        width: 100%;
+        min-width: 0;
+        background: #f3f6f0;
+        border: 1px solid #d9e3d9;
+        outline-offset: 1px;
+        border-radius: 10px;
+        min-height: 42px;
+        padding: 5px 8px;
+        font-size: 14px;
+        font-weight: 600;
+      }
+      #verdict {
+        font-size: 12px;
+        background: #e4f1e9;
+        color: #175640;
+        border-radius: 7px;
+        padding: 4px 9px;
+        font-weight: 650;
+      }
+      #verdict.quiet {
+        background: #f8eed7;
+        color: #82581c;
+      }
+      #case-note {
+        font-size: 14px;
+        line-height: 1.8;
+        color: #495f53;
+      }
+      #case-moves {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        align-items: center;
+        margin: 11px 0 14px;
+      }
+      #case-moves button {
+        font:
+          600 17px/1.85 Georgia,
+          serif;
+        border-radius: 6px;
+        padding: 0 8px;
+        background: #f4f6f2;
+      }
+      #case-moves button:hover {
+        background: #e5ebe3;
+      }
+      #case-moves button.current {
+        color: white;
+        background: var(--green);
+      }
+      #case-moves span {
+        font:
+          14px Georgia,
+          serif;
+        color: #64756d;
+      }
+      .ctrl {
+        gap: 4px;
+      }
+      #small-ctrl .ctrl {
+        padding: 5px 0 6px;
+        gap: 8px;
+      }
+      #small-ctrl .ctrl button {
+        min-width: 42px;
+        min-height: 43px;
+      }
+      .ctrl .primary {
+        flex: 1;
+        background: var(--green);
+        color: white;
+      }
+      .ctrl .primary:hover:not(:disabled) {
+        background: #104d38;
+        color: white;
+      }
+      .path {
+        padding: 5px 9px;
+        font-size: 12px;
+        color: var(--green);
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        max-width: 150px;
+      }
+      #switch-line {
+        width: 100%;
+        justify-content: center;
+        min-height: 37px;
+        margin-top: 12px;
+      }
+      #case-count {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--faint);
+      }
+      .brand em {
+        font-weight: 400;
+      }
+      .ghost {
+        font-size: 13px;
+        font-weight: 550;
+        color: var(--green);
+        padding: 6px;
+        border-radius: 7px;
+      }
+      .ghost:hover:not(:disabled) {
+        text-decoration: underline;
+      }
+      .foot {
+        font-size: 12px;
+        color: #5d7166;
+        margin: 8px auto 22px;
+        text-align: center;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+      }
+      .foot button {
+        font-size: 12px;
+      }
+      .foot a {
+        text-decoration: none;
+      }
+      .foot a:hover {
+        text-decoration: underline;
+      }
+      dialog {
+        border: 1px solid var(--line);
+        background: white;
+        color: var(--ink);
+        padding: 24px;
+        border-radius: 18px;
+        width: min(90vw, 430px);
+      }
+      dialog::backdrop {
+        background: #102c246e;
+      }
+      dialog h2 {
+        margin: 0 0 12px;
+      }
+      #promos {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+      }
+      #promos button {
+        width: 100%;
+        background: #edf3ee;
+        border-radius: 12px;
+      }
+      #promos .piece {
+        width: 96%;
+        height: auto;
+      }
+      #promos button:hover {
+        background: #cce0ce;
+      }
+      #toast {
+        position: fixed;
+        bottom: 24px;
+        left: 50%;
+        transform: translate(-50%, 0);
+        max-width: 94%;
+        background: #153c32;
+        color: white;
+        padding: 10px 18px;
+        border-radius: 10px;
+        z-index: 5;
+        font-size: 14px;
+        box-shadow: 0 6px 22px #162c2230;
+      }
+      #analysis {
+        max-height: 87vh;
+        width: min(92vw, 630px);
+        font-size: 14px;
+        line-height: 1.7;
+      }
+      #analysis h3 {
+        margin-top: 15px;
+        font-size: 16px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+        font-size: 13px;
+        line-height: 1.5;
+        margin: 12px 0;
+      }
+      td,
+      th {
+        border-bottom: 1px solid var(--line);
+        padding: 8px 6px;
+      }
+      th {
+        color: var(--green);
+        background: #f0f5f1;
+        font-weight: 600;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (min-width: 861px) and (max-height: 795px) {
+        header {
+          height: 64px;
+        }
+        main {
+          margin-top: 10px;
+          --size: min(59vw, calc(100vh - 183px));
+        }
+        .seat {
+          height: 38px;
+        }
+        .section {
+          padding: 17px 22px;
+        }
+        .section.tight,
+        .panel-bottom {
+          padding: 13px 22px;
+        }
+        h1,
+        h2 {
+          font-size: 22px;
+        }
+        #history {
+          max-height: 104px;
+        }
+        #mode-note {
+          margin-top: 6px;
+        }
+        .foot {
+          margin-top: 2px;
+        }
+      }
+      @media (max-width: 930px) {
+        main {
+          gap: 22px;
+          grid-template-columns: minmax(368px, min(51vw, calc(100vh - 170px))) minmax(302px, 335px);
+        }
+        .head {
+          padding: 0 3%;
+        }
+        .section,
+        .panel-bottom {
+          padding: 18px;
+        }
+        .pill {
+          font-size: 12px;
+        }
+      }
+      @media (max-width: 800px) {
+        header {
+          height: 63px;
+        }
+        .brand {
+          font-size: 23px;
+          letter-spacing: -1.1px;
+          gap: 6px;
+        }
+        .brand svg {
+          width: 32px;
+          height: 32px;
+        }
+        nav {
+          margin-left: auto;
+        }
+        nav button {
+          font-size: 13px;
+          padding: 6px 13px;
+        }
+        .pill {
+          display: none;
+        }
+        main {
+          width: min(94vw, 568px);
+          grid-template-columns: 1fr;
+          gap: 9px;
+          align-items: start;
+          margin-top: 7px;
+        }
+        .seat {
+          height: 35px;
+          font-size: 14px;
+        }
+        .mark {
+          width: 18px;
+          height: 18px;
+        }
+        #board {
+          border-radius: 11px;
+        }
+        .panel {
+          border-radius: 15px;
+        }
+        .section,
+        .section.tight,
+        .panel-bottom {
+          padding: 15px 17px;
+        }
+        h1,
+        h2 {
+          font-size: 21px;
+          margin: 6px 0;
+        }
+        .desc,
+        #case-note {
+          font-size: 14px;
+          line-height: 1.6;
+        }
+        .foot {
+          flex-wrap: wrap;
+          gap: 5px 10px;
+          margin: 14px 0 24px;
+        }
+        .panel-bottom button {
+          padding: 6px 9px;
+        }
+        #mode-note {
+          min-height: 0;
+        }
+        #case-moves {
+          margin: 8px 0;
+        }
+      }
+      @media (max-width: 440px) {
+        .brand {
+          font-size: 20px;
+        }
+        .brand svg {
+          width: 27px;
+          height: 27px;
+        }
+        nav {
+          padding: 3px;
+          gap: 1px;
+        }
+        nav button {
+          padding: 6px 9px;
+          font-size: 12px;
+        }
+        .head {
+          gap: 3px;
+        }
+        .em {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="head">
+        <div class="brand">
+          <svg viewBox="0 0 42 42" aria-hidden="true">
+            <rect x="1" y="1" width="40" height="40" rx="13" fill="#165a47" />
+            <path d="M7 22Q16 9 30 19L36 14 35 28 29 24Q17 34 7 22Z" fill="#efecd7" />
+            <path d="M17 18L13 10Q23 11 26 18Z" fill="#efecd7" />
+            <circle cx="13.6" cy="21.2" r="1.6" fill="#124538" />
+            <path
+              d="M20 18L19 22M24.5 18L23.5 22"
+              stroke="#124538"
+              stroke-width="1.7"
+              stroke-linecap="round"
+            />
+            <circle cx="18.6" cy="24.6" r=".96" fill="#124538" />
+            <circle cx="23.1" cy="24.6" r=".96" fill="#124538" />
+          </svg>
+          BrilliantFish
+        </div>
+        <nav aria-label="棋室模式">
+          <button id="play-tab" class="on">人机对局</button>
+          <button id="review-tab">
+            <i class="em">!!</i>
+            精彩复盘
+          </button>
+          <button id="summary-tab" hidden>训练小结</button>
+        </nav>
+        <div class="pill">
+          <i class="dot"></i>
+          <span id="connection">本机运行 · CPU</span>
+        </div>
+      </div>
+    </header>
+    <main>
+      <div class="stage">
+        <div class="seat" id="upper"></div>
+        <div id="board" role="group" aria-label="国际象棋棋盘"></div>
+        <div class="seat" id="lower"></div>
+        <div id="small-ctrl" hidden></div>
+      </div>
+      <div>
+        <article id="play" class="panel">
+          <div class="section">
+            <div class="row">
+              <div class="kicker" id="engine-state">本地练习</div>
+              <div class="inline">
+                <button class="icon flip" title="翻转棋盘" aria-label="翻转棋盘"></button>
+                <button id="new" class="soft">新对局</button>
+              </div>
+            </div>
+            <h1 id="status" aria-live="polite">正在载入棋局</h1>
+            <div class="desc" id="instruction">点选棋子，再点目标格。</div>
+          </div>
+          <div class="section config">
+            <label>我的执色</label>
+            <div class="segment" id="sides">
+              <button data-side="w" class="selected">
+                <span class="mark"></span>
+                白方
+              </button>
+              <button data-side="b">
+                <span class="mark dark"></span>
+                黑方
+              </button>
+            </div>
+            <label>引擎策略</label>
+            <div class="segment" id="modes">
+              <button data-mode="control" class="selected">基础搜索</button>
+              <button data-mode="proof">弃子寻杀</button>
+            </div>
+            <p id="mode-note" class="muted">
+              学生模型排序，自主搜索决定走法。开始对局后可通过新对局更换设置。
+            </p>
+          </div>
+          <div class="section tight">
+            <div class="row">
+              <h3>对局记录</h3>
+              <span class="muted" id="ply-count"></span>
+            </div>
+            <div id="history"></div>
+          </div>
+          <div class="panel-bottom">
+            <button class="soft" id="undo" disabled>悔棋</button>
+            <button class="primary" id="save" disabled>导出棋谱</button>
+          </div>
+        </article>
+        <article id="review" class="panel" hidden>
+          <div class="section tight">
+            <div class="row">
+              <span class="kicker">局面精选</span>
+              <div class="inline">
+                <span class="muted" id="case-count"></span>
+                <button class="icon flip" title="翻转棋盘" aria-label="翻转棋盘"></button>
+              </div>
+            </div>
+            <div class="case-control"><select id="cases" aria-label="选择案例"></select></div>
+          </div>
+          <div class="section">
+            <div class="row">
+              <span class="kicker" id="case-kind"></span>
+              <span id="verdict"></span>
+            </div>
+            <h2 id="case-title"></h2>
+            <p id="case-note"></p>
+            <button id="switch-line" class="soft" hidden></button>
+          </div>
+          <div class="section tight">
+            <div class="row">
+              <h3 id="line-label">逐手回放</h3>
+              <span id="move-counter" class="muted"></span>
+            </div>
+            <div id="case-moves"></div>
+            <div id="large-ctrl">
+              <div class="ctrl">
+                <button id="first" title="回到起点" aria-label="回到起点"></button>
+                <button id="prev" title="上一步" aria-label="上一步"></button>
+                <button id="next" class="primary">下一步</button>
+                <button id="last" title="跳到结尾" aria-label="跳到结尾"></button>
+              </div>
+            </div>
+          </div>
+          <div class="row section tight">
+            <button id="copy" class="ghost">复制当前 FEN</button>
+            <button id="case-save" class="ghost">导出这条变化</button>
+          </div>
+        </article>
+      </div>
+    </main>
+    <footer class="foot">
+      <span>仅供离线练习与复盘</span>
+      <button id="metrics" class="ghost">模型与实验结果</button>
+      <a
+        id="license"
+        href="https://github.com/MikuMaster-c/BrilliantFish/blob/main/LICENSE"
+        target="_blank"
+        rel="noreferrer"
+      >
+        MITFC-1.0
+      </a>
+    </footer>
+    <dialog id="promote">
+      <div class="row">
+        <h2>选择升变棋子</h2>
+        <button class="icon close" aria-label="关闭"></button>
+      </div>
+      <div id="promos"></div>
+    </dialog>
+    <dialog id="confirm">
+      <h2>开始新对局？</h2>
+      <p class="desc">当前棋局会清空。需要保留时，可先导出 PGN 棋谱。</p>
+      <br />
+      <div class="row">
+        <button id="cancel" class="soft">返回棋局</button>
+        <button id="restart" class="primary">开始新对局</button>
+      </div>
+    </dialog>
+    <dialog id="analysis">
+      <div class="row">
+        <div class="kicker">BrilliantFish · CPU 小试</div>
+        <button class="icon close" aria-label="关闭"></button>
+      </div>
+      <h2>对模拟棋手能赢，妙手还没变多</h2>
+      <p>
+        网络有 68,261 个参数。训练使用自建标签和 Lichess 的 CC0
+        数据，实战靠学生模型和本地搜索。“合格”由本地规则判定，与 Chess.com 的双叹号不能直接等同。
+      </p>
+      <h3>换色对弈</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Maia-3 对手设置</th>
+            <th>基础版</th>
+            <th>风格版</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>500 · 同分优先</td>
+            <td>20 胜</td>
+            <td>20 胜</td>
+          </tr>
+          <tr>
+            <td>500 · 弃子寻杀</td>
+            <td>20 胜</td>
+            <td>20 胜</td>
+          </tr>
+          <tr>
+            <td>1500 · 弃子寻杀</td>
+            <td>16 胜 3 负</td>
+            <td>16 胜 3 负</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="desc">
+        每格 20 盘。1500 档各有 1
+        盘达到步数上限，列为未决。等级设置是模拟条件，无法推算真人等级分。已复核对局中，两版赢且含合格弃子的局数相同。
+      </p>
+      <h3>模型与复核</h3>
+      <p class="desc">
+        独立测试集 796 个局面。学生网络首选与教师一致率 33.4%，前三着覆盖率 55.2%。独立确认的 512
+        个弃子主题局面中，基础搜索命中 133 个，增加寻杀证明后为 135 个，简单的将军优先对照也达到 135
+        个。相同确认集的 1,024 个实战局面未出现同类增量。
+      </p>
+      <h3>怎么读棋盘</h3>
+      <p class="desc">
+        黄色格标出上一手的起止位置。复盘可以用键盘左右方向键逐步查看。带有“将杀证明”的例子已核查所有合法防守，展示的是其中一条路线。其他深度复核仍可能因搜索更深而改变。
+      </p>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+    <script>
+      "use strict";
+      const $ = (id) => document.getElementById(id);
+      const all = (selector) => Array.from(document.querySelectorAll(selector));
+      const standalone = location.protocol === "file:";
+      const icons = {
+        flip: "M3 9h14l-4-4M21 15H7l4 4",
+        close: "M6 6l12 12M6 18L18 6",
+        prev: "M15 6l-6 6 6 6",
+        next: "M9 6l6 6-6 6",
+        first: "M6 5v14M17 6l-6 6 6 6",
+        last: "M18 5v14M7 6l6 6-6 6",
+        undo: "M9 5L4 10l5 5M5 10h9c7 0 7 9 0 9h-4",
+        save: "M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5",
+      };
+      function icon(name) {
+        return '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="' + icons[name] + '"/></svg>';
+      }
+      for (const key of ["first", "prev", "last", "undo", "save"])
+        $(key).innerHTML = icon(key) + $(key).innerHTML;
+      for (const key of ["flip", "close"]) all("." + key).forEach((el) => (el.innerHTML = icon(key)));
+      all(".close").forEach((el) => (el.onclick = () => el.closest("dialog").close()));
+      const files = "abcdefgh";
+      const names = { k: "王", q: "后", b: "象", n: "马", r: "车", p: "兵" };
+      const isWhite = (p) => p && p === p.toUpperCase();
+      const shade = (s) => (s === "w" ? "白方" : "黑方");
+      const across = (s) => (s === "w" ? "b" : "w");
+      const describe = (p) => (p ? (isWhite(p) ? "白" : "黑") + names[p.toLowerCase()] : "空格");
+      const symbols = {
+        p: '<path d="M16.2 38c1.1-6.6 6-8.5 7.4-12.3-3.9-2.5-4.4-6.8-2.6-10.1 1.3-2.5 3.9-4 7-4s5.7 1.5 7 4c1.8 3.3 1.3 7.6-2.6 10.1 1.4 3.8 6.3 5.7 7.4 12.3Z"/><path d="M22 27h12" class="accent"/>',
+        n: '<path d="M14 39c2.1-5.5 8.1-9.3 13.6-12.7l-1.4-4.1-6.4 5.6-5.9 2-5.1-5 2-4.5 7.5-7.3 1.2-7.7 6.2 5.2 7.3-3.7-.5 5.4C42.5 17.4 44.3 27 44 39Z"/><path class="accent" d="M31 16q8 6 8 19M26 22l2-3"/><circle cx="19.8" cy="17.5" r="1.65" class="dotfill"/><path class="accent" d="M12 24l2-1"/>',
+        r: '<path d="M15 39l2-4 1-13-6-5V7h7v6h5V7h8v6h5V7h7v10l-6 5 1 13 2 4Z"/><path class="accent" d="M16 19h24M18 23h20M17 34h22"/>',
+        b: '<path d="M16 38c2.2-4.3 6.8-6.2 6.9-10.7-5-2.6-7.5-6.2-4.1-11.8 2.2-3.7 5.4-5.6 9.2-9 3.8 3.4 7 5.3 9.2 9 3.4 5.6.9 9.2-4.1 11.8.1 4.5 4.7 6.4 6.9 10.7Z"/><circle cx="28" cy="6.4" r="3.15"/><path class="accent" d="M22 27h12M22 31h12M34.5 12L28 20"/>',
+        q: '<path d="M15 36 7.5 15l10.3 9.7-1.6-14.4 8.1 13.4L28 7l3.8 16.7 8-13.4-1.6 14.4L48.5 15 41 36l1 3H14Z"/><circle cx="7" cy="14" r="3"/><circle cx="16" cy="9" r="3"/><circle cx="28" cy="6" r="3"/><circle cx="40" cy="9" r="3"/><circle cx="49" cy="14" r="3"/><path class="accent" d="M14 31q14-4 28 0M15 35q13-4 26 0"/>',
+        k: '<path d="M28 3v12M23 7h10" stroke-width="3.4" fill="none"/><path d="M17 39l1-5C9 27 6 19 12 16c5-3 11 2 16 7 5-5 11-10 16-7 6 3 3 11-6 18l1 5Z"/><path d="M28 12c-8 5-5 12 0 17 5-5 8-12 0-17Z"/><path class="accent" d="M15 31q13-4 26 0M17 35q11-4 22 0"/>',
+      };
+      function piece(p) {
+        const white = isWhite(p),
+          kind = p.toLowerCase(),
+          fill = white ? "#fffcf1" : "#24332f",
+          stroke = "#131f1d",
+          trim = white ? stroke : "#f4f2e2";
+        const leg = kind === "p" ? "translate(3 3) scale(.89 .92)" : "";
+        const base =
+          '<path d="M15 37h26l2 4 3 3v4H10v-4l3-3 2-4Z"/><path d="M13 42h30" class="accent"/>';
+        const shapes = ('<g transform="' + leg + '">' + symbols[kind] + base + "</g>")
+          .replaceAll('class="accent"', 'stroke="' + trim + '" fill="none" stroke-width="1.85"')
+          .replaceAll('class="dotfill"', 'stroke="none" fill="' + trim + '"');
+        return (
+          '<svg class="piece" aria-hidden="true" viewBox="0 0 56 56"><g fill="' +
+          fill +
+          '" stroke="' +
+          stroke +
+          '" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">' +
+          shapes +
+          "</g></svg>"
+        );
+      }
+      let toastTimer;
+      function toast(note) {
+        clearTimeout(toastTimer);
+        $("toast").textContent = note;
+        $("toast").hidden = false;
+        toastTimer = setTimeout(() => ($("toast").hidden = true), 2800);
+      }
+      function download(name, text) {
+        const url = URL.createObjectURL(
+          new Blob([text], { type: "application/x-chess-pgn;charset=utf-8" }),
+        );
+        const a = document.createElement("a");
+        a.download = name;
+        a.href = url;
+        document.body.append(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      }
+      function parse(fen) {
+        const squares = {};
+        fen
+          .split(" ")[0]
+          .split("/")
+          .forEach((rank, i) => {
+            let col = 0;
+            for (const p of rank) {
+              if (/[1-8]/.test(p)) {
+                col += Number(p);
+                continue;
+              }
+              squares[files[col] + (8 - i)] = p;
+              col++;
+            }
+          });
+        return squares;
+      }
+      let session = "play",
+        flipped = false,
+        human = "w",
+        mode = "control",
+        game = null,
+        selected = null,
+        busy = true,
+        cap = { model: false, learned: false };
+      let matchNumber = 0,
+        lineIndex = 0,
+        step = 0,
+        reviewFlip = false,
+        problem = false;
+      let drag = null;
+      function setSeat(id, color, turn, playing, ended) {
+        const el = $(id);
+        el.classList.toggle("active", color === turn && !ended);
+        const label = playing ? (color === human ? "你" : "BrilliantFish") : shade(color);
+        const detail = playing ? shade(color) : "";
+        const active = color === turn && !ended;
+        el.innerHTML =
+          '<span class="mark ' +
+          (color === "b" ? "dark" : "") +
+          '"></span>' +
+          label +
+          "<small>" +
+          [detail, active ? "行棋方" : ""].filter(Boolean).join(" · ") +
+          "</small>";
+      }
+      function board(fen, last, flip, legal = [], check = false, end = false) {
+        const squares = parse(fen),
+          turn = fen.split(" ")[1],
+          els = [];
+        const playing = session === "play";
+        const hot = last ? [last.slice(0, 2), last.slice(2, 4)] : [];
+        const targets = selected
+          ? legal.filter((m) => m.startsWith(selected)).map((m) => m.slice(2, 4))
+          : [];
+        const focused = document.activeElement?.dataset?.sq;
+        for (let r = 0; r < 8; r++)
+          for (let c = 0; c < 8; c++) {
+            const f = flip ? 7 - c : c,
+              n = flip ? r + 1 : 8 - r,
+              sq = files[f] + n,
+              p = squares[sq];
+            const option = targets.includes(sq);
+            let types = [
+              "sq",
+              playing && canPlay() && legal.some((m) => m.startsWith(sq)) ? "draggable" : "",
+              (r + c) % 2 ? "deep" : "",
+              hot.includes(sq) ? "last" : "",
+              selected === sq ? "chosen" : "",
+              option ? "target" : "",
+              option && p ? "capture" : "",
+              check && p === (turn === "w" ? "K" : "k") ? "checked" : "",
+            ]
+              .filter(Boolean)
+              .join(" ");
+            els.push(
+              '<button type="button" class="' +
+                types +
+                '" data-sq="' +
+                sq +
+                '" aria-label="' +
+                sq +
+                " " +
+                describe(p) +
+                (option ? " 可到达" : "") +
+                '"' +
+                (playing ? "" : ' tabindex="-1"') +
+                ">" +
+                (c === 0 ? "<span>" + n + "</span>" : "") +
+                (p ? piece(p) : "") +
+                (r === 7 ? '<span class="file">' + files[f] + "</span>" : "") +
+                "</button>",
+            );
+          }
+        $("board").innerHTML = els.join("");
+        if (focused)
+          $("board")
+            .querySelector('[data-sq="' + focused + '"]')
+            ?.focus({ preventScroll: true });
+        setSeat("upper", flip ? "w" : "b", turn, playing, end);
+        setSeat("lower", flip ? "b" : "w", turn, playing, end);
+      }
+      function drawLive() {
+        if (session !== "play") return;
+        const ended = game?.outcome,
+          n = game?.moves.length || 0;
+        if (game) board(game.fen, game.moves.at(-1), flipped, game.legal, game.check, ended);
+        const terminal = {
+          checkmate: "将死",
+          stalemate: "逼和",
+          fifty_move_rule: "五十回合和棋",
+          threefold_repetition: "三次重复和棋",
+          insufficient_material: "子力不足和棋",
+        };
+        let status = human === "w" ? "你执白，先走" : "轮到你执黑";
+        let msg = n
+          ? "点选棋子再点目标格，也可以直接拖动。"
+          : "点击或拖动棋子开始。高亮圆点表示合法落点。";
+        if (n) status = game?.check ? "你的王被将军" : "轮到你走";
+        if (busy) {
+          status = game ? "引擎思考中…" : "正在载入棋局";
+          msg = "在这台电脑上计算，无需连接在线服务。";
+        }
+        if (ended) {
+          status =
+            ended === "1/2-1/2"
+              ? "和棋"
+              : (ended === "1-0") === (human === "w")
+                ? "你赢了"
+                : "BrilliantFish 获胜";
+          msg = (terminal[game.reason] || "对局结束") + " · " + ended + "。可导出棋谱留作复盘。";
+        }
+        if (!busy && !ended && game?.decision) {
+          if (game.decision.reason === "proved_offer")
+            msg = "引擎发现弃子后有强制将杀，已逐一检查合法防守。";
+          if (game.decision.reason === "proof_continuation") msg = "引擎正在执行已经验证的将杀变化。";
+        }
+        if (problem) {
+          status = "无法连接本机棋室";
+          msg = "请保持本机棋室运行，再点新对局重试。";
+        }
+        $("status").textContent = status;
+        $("instruction").textContent = msg;
+        $("engine-state").textContent = cap.model
+          ? "BrilliantFish · 学生模型"
+          : "BrilliantFish · 纯搜索";
+        $("mode-note").textContent =
+          mode === "proof"
+            ? (cap.learned ? "学习排序提名弃子。" : "将军优先提名弃子。") +
+              "只有验证了所有防守都被将杀，才会改招。"
+            : (cap.model ? "学生模型参与走法排序。" : "按棋子价值和位置搜索。") +
+              "你落下第一手后，执色与策略锁定到新对局。";
+        const lock = busy || n > (human === "b" ? 1 : 0);
+        for (const b of all("[data-side]")) {
+          b.disabled = lock;
+          b.classList.toggle("selected", b.dataset.side === human);
+          b.setAttribute("aria-pressed", String(b.dataset.side === human));
+        }
+        for (const b of all("[data-mode]")) {
+          b.disabled = lock;
+          b.classList.toggle("selected", b.dataset.mode === mode);
+          b.setAttribute("aria-pressed", String(b.dataset.mode === mode));
+        }
+        $("new").disabled = busy;
+        $("undo").disabled = busy || !game || n <= (human === "w" ? 0 : 1);
+        $("save").disabled = busy || !n;
+        $("ply-count").textContent = n ? Math.ceil(n / 2) + " 回合" : "尚未开始";
+        let history = "";
+        if (game)
+          for (let i = 0; i < game.san.length; i += 2) {
+            history +=
+              '<div class="turn"><span>' +
+              (i / 2 + 1) +
+              ".</span><span>" +
+              game.san[i] +
+              "</span><span>" +
+              (game.san[i + 1] || "") +
+              "</span></div>";
+          }
+        $("history").innerHTML = history;
+        $("history").scrollTop = $("history").scrollHeight;
+      }
+      const tabId = standalone ? "" : crypto.randomUUID().replaceAll("-", "");
+      async function request(moves, play) {
+        const res = await fetch("/api/turn", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "X-Practice-Tab": tabId },
+          body: JSON.stringify({ human, mode, moves, play }),
+          cache: "no-store",
+        });
+        if (!res.ok) throw new Error("turn");
+        return res.json();
+      }
+      async function send(moves, preview = false) {
+        if (busy) return;
+        selected = null;
+        busy = true;
+        problem = false;
+        drawLive();
+        const saved = game;
+        try {
+          if (preview) {
+            game = await request(moves, false);
+            drawLive();
+          }
+          if (!preview || !game.outcome) {
+            const start = performance.now();
+            const received = await request(moves, true);
+            if (received.decision) {
+              await new Promise((resolve) =>
+                setTimeout(resolve, Math.max(0, 290 - (performance.now() - start))),
+              );
+            }
+            game = received;
+          }
+        } catch {
+          game = saved;
+          problem = true;
+        } finally {
+          busy = false;
+          drawLive();
+        }
+      }
+      function resetGame() {
+        game = null;
+        selected = null;
+        human = "w";
+        flipped = false;
+        send([]);
+      }
+      $("new").onclick = () => {
+        if (game?.moves.length && !game.outcome) $("confirm").showModal();
+        else resetGame();
+      };
+      $("cancel").onclick = () => $("confirm").close();
+      $("restart").onclick = () => {
+        $("confirm").close();
+        resetGame();
+      };
+      all("[data-mode]").forEach(
+        (b) =>
+          (b.onclick = () => {
+            mode = b.dataset.mode;
+            if (human === "b" && game?.moves.length === 1) send([]);
+            else drawLive();
+          }),
+      );
+      all("[data-side]").forEach(
+        (b) =>
+          (b.onclick = () => {
+            human = b.dataset.side;
+            flipped = human === "b";
+            selected = null;
+            if (human === "b" || game?.moves.length) send([]);
+            else drawLive();
+          }),
+      );
+      $("undo").onclick = () => {
+        const drop = game.turn === human ? 2 : 1;
+        send(game.moves.slice(0, Math.max(0, game.moves.length - drop)));
+      };
+      $("save").onclick = () => download("BrilliantFish-" + mode + ".pgn", game.pgn);
+      function canPlay() {
+        return session === "play" && game && !busy && !problem && !game.outcome && game.turn === human;
+      }
+      function pick(sq, from) {
+        if (!canPlay()) return;
+        const src = from || selected;
+        const options = game.legal.filter((m) => src && m.slice(0, 4) === src + sq);
+        if (options.length === 1) {
+          send([...game.moves, options[0]], true);
+          return;
+        }
+        if (options.length > 1) {
+          $("promos").replaceChildren();
+          for (const kind of ["q", "r", "b", "n"]) {
+            const move = options.find((m) => m[4] === kind);
+            if (!move) continue;
+            const b = document.createElement("button");
+            b.setAttribute("aria-label", "升变为" + names[kind]);
+            b.innerHTML = piece(human === "w" ? kind.toUpperCase() : kind);
+            b.onclick = () => {
+              $("promote").close();
+              send([...game.moves, move], true);
+            };
+            $("promos").appendChild(b);
+          }
+          $("promote").showModal();
+          return;
+        }
+        selected = !from && sq !== selected && game.legal.some((m) => m.startsWith(sq)) ? sq : null;
+        drawLive();
+      }
+      let muteClick = false;
+      $("board").addEventListener("click", (e) => {
+        if (muteClick) {
+          muteClick = false;
+          return;
+        }
+        const b = e.target.closest(".sq");
+        if (b) pick(b.dataset.sq);
+      });
+      $("board").addEventListener("pointerdown", (e) => {
+        muteClick = false;
+        const b = e.target.closest(".sq");
+        if (!b || !canPlay() || !game.legal.some((m) => m.startsWith(b.dataset.sq)) || e.button !== 0)
+          return;
+        drag = { button: b, start: b.dataset.sq, x: e.clientX, y: e.clientY, id: e.pointerId };
+        b.setPointerCapture(e.pointerId);
+      });
+      $("board").addEventListener("pointermove", (e) => {
+        if (!drag || e.pointerId !== drag.id) return;
+        const dx = e.clientX - drag.x,
+          dy = e.clientY - drag.y;
+        if (Math.abs(dx) + Math.abs(dy) > 6) {
+          drag.moved = true;
+          drag.button.style.zIndex = 4;
+          drag.button.querySelector("svg").style.transform = "translate(" + dx + "px," + dy + "px)";
+        }
+      });
+      $("board").addEventListener("pointerup", (e) => {
+        if (!drag || e.pointerId !== drag.id) return;
+        const data = drag;
+        drag = null;
+        if (!data.moved) return;
+        data.button.style.zIndex = "";
+        data.button.querySelector("svg").style.transform = "";
+        const end = document.elementFromPoint(e.clientX, e.clientY)?.closest(".sq");
+        muteClick = true;
+        setTimeout(() => (muteClick = false), 120);
+        if (end) pick(end.dataset.sq, data.start);
+      });
+      $("board").addEventListener("pointercancel", () => {
+        drag = null;
+        drawLive();
+      });
+      all(".flip").forEach(
+        (b) =>
+          (b.onclick = () => {
+            if (session === "play") {
+              flipped = !flipped;
+              drawLive();
+            } else {
+              reviewFlip = !reviewFlip;
+              drawReview();
+            }
+          }),
+      );
+      function textCopy(text) {
+        if (navigator.clipboard?.writeText) return navigator.clipboard.writeText(text);
+        return Promise.reject();
+      }
+      function changeSession(which) {
+        session = which;
+        selected = null;
+        drag = null;
+        layoutSteps();
+        $("play").hidden = which !== "play";
+        $("review").hidden = which !== "review";
+        for (const tab of ["play", "review"]) {
+          $(tab + "-tab").classList.toggle("on", which === tab);
+          $(tab + "-tab").setAttribute("aria-pressed", String(which === tab));
+        }
+        if (which === "play") drawLive();
+        else drawReview();
+      }
+      $("metrics").onclick = $("summary-tab").onclick = () => $("analysis").showModal();
+      $("play-tab").onclick = () => changeSession("play");
+      $("review-tab").onclick = () => changeSession("review");
+      // Curated studies. The PGN, SAN and FEN for every frame are checked in test_studio.py.
+      // prettier-ignore
+      const BOOK = [
+{"name":"底线杀 · 献后引车","title":"黑车为什么非吃不可？","kind":"原创排局","tag":"强制将杀","passed":true,"fen":"2r3k1/3p1ppp/4Q3/8/8/8/1q4PP/4R2K w - - 0 34","lines":[{"label":"唯一防守","note":"黑王被自己的三个兵堵在底线。白后到 e8 将军，黑方只能用车吃后。现在 e 线畅通，白车回吃就将死。","moves":["e6e8","c8e8","e1e8"],"san":["Qe8+","Rxe8","Rxe8#"],"frames":[["2r3k1/3p1ppp/4Q3/8/8/8/1q4PP/4R2K w - - 0 34",false,null],["2r1Q1k1/3p1ppp/8/8/8/8/1q4PP/4R2K b - - 1 34",true,null],["4r1k1/3p1ppp/8/8/8/8/1q4PP/4R2K w - - 0 35",false,null],["4R1k1/3p1ppp/8/8/8/8/1q4PP/7K b - - 0 35",true,"1-0"]],"pgn":"[Event \"BrilliantFish study\"]\n[Site \"?\"]\n[Date \"????.??.??\"]\n[Round \"-\"]\n[White \"White\"]\n[Black \"Black\"]\n[Result \"1-0\"]\n[SetUp \"1\"]\n[FEN \"2r3k1/3p1ppp/4Q3/8/8/8/1q4PP/4R2K w - - 0 34\"]\n\n34. Qe8+ Rxe8 35. Rxe8# 1-0\n\n"}]},
+{"name":"只动一个兵 · 献后失灵","title":"h7 多了一个逃格","kind":"原创排局","tag":"危险弃子","passed":false,"fen":"2r3k1/3p1pp1/4Q2p/8/8/8/1q4PP/4R2K w - - 0 34","lines":[{"label":"最佳应对","note":"黑方的 h 兵向前走了一格。白方照搬上一题，黑车照样吃后，这次黑王能逃到 h7。白方损失了后，只换回一辆车。","moves":["e6e8","c8e8","e1e8","g8h7"],"san":["Qe8+","Rxe8","Rxe8+","Kh7"],"frames":[["2r3k1/3p1pp1/4Q2p/8/8/8/1q4PP/4R2K w - - 0 34",false,null],["2r1Q1k1/3p1pp1/7p/8/8/8/1q4PP/4R2K b - - 1 34",true,null],["4r1k1/3p1pp1/7p/8/8/8/1q4PP/4R2K w - - 0 35",false,null],["4R1k1/3p1pp1/7p/8/8/8/1q4PP/7K b - - 0 35",true,null],["4R3/3p1ppk/7p/8/8/8/1q4PP/7K w - - 1 36",false,null]],"pgn":"[Event \"BrilliantFish study\"]\n[Site \"?\"]\n[Date \"????.??.??\"]\n[Round \"-\"]\n[White \"White\"]\n[Black \"Black\"]\n[Result \"*\"]\n[SetUp \"1\"]\n[FEN \"2r3k1/3p1pp1/4Q2p/8/8/8/1q4PP/4R2K w - - 0 34\"]\n\n34. Qe8+ Rxe8 35. Rxe8+ Kh7 *\n\n"},{"label":"黑王先逃","note":"如果黑王直接逃到 h7，白后就能吃掉黑车。看见这条好看的变化，也要检查对手先吃后的防守。","moves":["e6e8","g8h7","e8c8"],"san":["Qe8+","Kh7","Qxc8"],"frames":[["2r3k1/3p1pp1/4Q2p/8/8/8/1q4PP/4R2K w - - 0 34",false,null],["2r1Q1k1/3p1pp1/7p/8/8/8/1q4PP/4R2K b - - 1 34",true,null],["2r1Q3/3p1ppk/7p/8/8/8/1q4PP/4R2K w - - 2 35",false,null],["2Q5/3p1ppk/7p/8/8/8/1q4PP/4R2K b - - 0 35",false,null]],"pgn":"[Event \"BrilliantFish study\"]\n[Site \"?\"]\n[Date \"????.??.??\"]\n[Round \"-\"]\n[White \"White\"]\n[Black \"Black\"]\n[Result \"*\"]\n[SetUp \"1\"]\n[FEN \"2r3k1/3p1pp1/4Q2p/8/8/8/1q4PP/4R2K w - - 0 34\"]\n\n34. Qe8+ Kh7 35. Qxc8 *\n\n"}]},
+{"name":"静悄悄地把后送到 d7","title":"不将军，也能逼出让步","kind":"原创排局","tag":"弃子威胁","passed":true,"fen":"3r2k1/5ppp/8/1n6/8/N6Q/1q4PP/4R2K w - - 0 34","lines":[{"label":"黑车吃后","note":"白后同时攻击黑车和马。黑车若离开底线来吃后，白车就能在 e8 将死黑王。","moves":["h3d7","d8d7","e1e8"],"san":["Qd7","Rxd7","Re8#"],"frames":[["3r2k1/5ppp/8/1n6/8/N6Q/1q4PP/4R2K w - - 0 34",false,null],["3r2k1/3Q1ppp/8/1n6/8/N7/1q4PP/4R2K b - - 1 34",false,null],["6k1/3r1ppp/8/1n6/8/N7/1q4PP/4R2K w - - 0 35",false,null],["4R1k1/3r1ppp/8/1n6/8/N7/1q4PP/7K b - - 1 35",true,"1-0"]],"pgn":"[Event \"BrilliantFish study\"]\n[Site \"?\"]\n[Date \"????.??.??\"]\n[Round \"-\"]\n[White \"White\"]\n[Black \"Black\"]\n[Result \"1-0\"]\n[SetUp \"1\"]\n[FEN \"3r2k1/5ppp/8/1n6/8/N6Q/1q4PP/4R2K w - - 0 34\"]\n\n34. Qd7 Rxd7 35. Re8# 1-0\n\n"},{"label":"黑车退守","note":"黑车退回 f8 可以保住底线。白马吃掉 b5 的马，黑后如果回吃，正好撞上白后从 d7 射出的斜线。","moves":["h3d7","d8f8","a3b5","b2b5","d7b5"],"san":["Qd7","Rf8","Nxb5","Qxb5","Qxb5"],"frames":[["3r2k1/5ppp/8/1n6/8/N6Q/1q4PP/4R2K w - - 0 34",false,null],["3r2k1/3Q1ppp/8/1n6/8/N7/1q4PP/4R2K b - - 1 34",false,null],["5rk1/3Q1ppp/8/1n6/8/N7/1q4PP/4R2K w - - 2 35",false,null],["5rk1/3Q1ppp/8/1N6/8/8/1q4PP/4R2K b - - 0 35",false,null],["5rk1/3Q1ppp/8/1q6/8/8/6PP/4R2K w - - 0 36",false,null],["5rk1/5ppp/8/1Q6/8/8/6PP/4R2K b - - 0 36",false,null]],"pgn":"[Event \"BrilliantFish study\"]\n[Site \"?\"]\n[Date \"????.??.??\"]\n[Round \"-\"]\n[White \"White\"]\n[Black \"Black\"]\n[Result \"*\"]\n[SetUp \"1\"]\n[FEN \"3r2k1/5ppp/8/1n6/8/N6Q/1q4PP/4R2K w - - 0 34\"]\n\n34. Qd7 Rf8 35. Nxb5 Qxb5 36. Qxb5 *\n\n"}]},
+{"name":"让路 · 献出原地的后","title":"跳马以后，谁有危险？","kind":"原创排局","tag":"闪开线路","passed":true,"fen":"3r2k1/q4ppp/8/8/3N4/3Q4/b5PP/4R2K w - - 0 36","lines":[{"label":"黑车吃后","note":"白马从 d4 跳到 c6，正好腾出 d 线。白后一步没动，却已经能被黑车吃掉。黑车贪吃就丢了底线。","moves":["d4c6","d8d3","e1e8"],"san":["Nc6","Rxd3","Re8#"],"frames":[["3r2k1/q4ppp/8/8/3N4/3Q4/b5PP/4R2K w - - 0 36",false,null],["3r2k1/q4ppp/2N5/8/8/3Q4/b5PP/4R2K b - - 1 36",false,null],["6k1/q4ppp/2N5/8/8/3r4/b5PP/4R2K w - - 0 37",false,null],["4R1k1/q4ppp/2N5/8/8/3r4/b5PP/7K b - - 1 37",true,"1-0"]],"pgn":"[Event \"BrilliantFish study\"]\n[Site \"?\"]\n[Date \"????.??.??\"]\n[Round \"-\"]\n[White \"White\"]\n[Black \"Black\"]\n[Result \"1-0\"]\n[SetUp \"1\"]\n[FEN \"3r2k1/q4ppp/8/8/3N4/3Q4/b5PP/4R2K w - - 0 36\"]\n\n36. Nc6 Rxd3 37. Re8# 1-0\n\n"},{"label":"黑后避让","note":"如果黑后先避开白马，白后就能主动吃掉 d8 的黑车。换后之后，白马落在 d8，白方净赚一辆车。","moves":["d4c6","a7a5","d3d8","a5d8","c6d8"],"san":["Nc6","Qa5","Qxd8+","Qxd8","Nxd8"],"frames":[["3r2k1/q4ppp/8/8/3N4/3Q4/b5PP/4R2K w - - 0 36",false,null],["3r2k1/q4ppp/2N5/8/8/3Q4/b5PP/4R2K b - - 1 36",false,null],["3r2k1/5ppp/2N5/q7/8/3Q4/b5PP/4R2K w - - 2 37",false,null],["3Q2k1/5ppp/2N5/q7/8/8/b5PP/4R2K b - - 0 37",true,null],["3q2k1/5ppp/2N5/8/8/8/b5PP/4R2K w - - 0 38",false,null],["3N2k1/5ppp/8/8/8/8/b5PP/4R2K b - - 0 38",false,null]],"pgn":"[Event \"BrilliantFish study\"]\n[Site \"?\"]\n[Date \"????.??.??\"]\n[Round \"-\"]\n[White \"White\"]\n[Black \"Black\"]\n[Result \"*\"]\n[SetUp \"1\"]\n[FEN \"3r2k1/q4ppp/8/8/3N4/3Q4/b5PP/4R2K w - - 0 36\"]\n\n36. Nc6 Qa5 37. Qxd8+ Qxd8 38. Nxd8 *\n\n"}]},
+{"name":"两种吃法 · 谁来吃车","title":"别替对手选错防守","kind":"原创排局","tag":"危险弃子","passed":false,"fen":"r2r2k1/5p2/8/6N1/4Q2R/8/1q4PP/7K w - - 0 34","lines":[{"label":"黑后吃车","note":"白车冲到 h8 看似逼王就范。沿着 b2 到 h8 的长斜线看一眼，黑后同样可以吃车，白方白白错过了杀棋。","moves":["h4h8","b2h8"],"san":["Rh8+","Qxh8"],"frames":[["r2r2k1/5p2/8/6N1/4Q2R/8/1q4PP/7K w - - 0 34",false,null],["r2r2kR/5p2/8/6N1/4Q3/8/1q4PP/7K b - - 1 34",true,null],["r2r2kq/5p2/8/6N1/4Q3/8/6PP/7K w - - 0 35",false,null]],"pgn":"[Event \"BrilliantFish study\"]\n[Site \"?\"]\n[Date \"????.??.??\"]\n[Round \"-\"]\n[White \"White\"]\n[Black \"Black\"]\n[Result \"*\"]\n[SetUp \"1\"]\n[FEN \"r2r2k1/5p2/8/6N1/4Q2R/8/1q4PP/7K w - - 0 34\"]\n\n34. Rh8+ Qxh8 *\n\n"},{"label":"白方正确走法","note":"白方本可直接用后在 h7 将军。黑王一逃，白后吃掉 f7 兵就能将死。","moves":["e4h7","g8f8","h7f7"],"san":["Qh7+","Kf8","Qxf7#"],"frames":[["r2r2k1/5p2/8/6N1/4Q2R/8/1q4PP/7K w - - 0 34",false,null],["r2r2k1/5p1Q/8/6N1/7R/8/1q4PP/7K b - - 1 34",true,null],["r2r1k2/5p1Q/8/6N1/7R/8/1q4PP/7K w - - 2 35",false,null],["r2r1k2/5Q2/8/6N1/7R/8/1q4PP/7K b - - 0 35",true,"1-0"]],"pgn":"[Event \"BrilliantFish study\"]\n[Site \"?\"]\n[Date \"????.??.??\"]\n[Round \"-\"]\n[White \"White\"]\n[Black \"Black\"]\n[Result \"1-0\"]\n[SetUp \"1\"]\n[FEN \"r2r2k1/5p2/8/6N1/4Q2R/8/1q4PP/7K w - - 0 34\"]\n\n34. Qh7+ Kf8 35. Qxf7# 1-0\n\n"}]},
+{"name":"残局 · 升马还是升后","title":"为什么升后只能和棋？","kind":"原创排局","tag":"升变选择","passed":false,"fen":"8/6Pp/p4K1k/R7/8/8/8/8 w - - 0 58","lines":[{"label":"升后逼和","note":"升后没有将军，却封死了黑王的所有去路。黑兵也不能动，黑方无子可走，逼和。","moves":["g7g8q"],"san":["g8=Q"],"frames":[["8/6Pp/p4K1k/R7/8/8/8/8 w - - 0 58",false,null],["6Q1/7p/p4K1k/R7/8/8/8/8 b - - 0 58",false,"1/2-1/2"]],"pgn":"[Event \"BrilliantFish study\"]\n[Site \"?\"]\n[Date \"????.??.??\"]\n[Round \"-\"]\n[White \"White\"]\n[Black \"Black\"]\n[Result \"1/2-1/2\"]\n[SetUp \"1\"]\n[FEN \"8/6Pp/p4K1k/R7/8/8/8/8 w - - 0 58\"]\n\n58. g8=Q 1/2-1/2\n\n"},{"label":"升马将死","note":"同一个兵，改成一匹马就能直接将军。白王和白车守住剩余逃格，黑王被将死。","moves":["g7g8n"],"san":["g8=N#"],"frames":[["8/6Pp/p4K1k/R7/8/8/8/8 w - - 0 58",false,null],["6N1/7p/p4K1k/R7/8/8/8/8 b - - 0 58",true,"1-0"]],"pgn":"[Event \"BrilliantFish study\"]\n[Site \"?\"]\n[Date \"????.??.??\"]\n[Round \"-\"]\n[White \"White\"]\n[Black \"Black\"]\n[Result \"1-0\"]\n[SetUp \"1\"]\n[FEN \"8/6Pp/p4K1k/R7/8/8/8/8 w - - 0 58\"]\n\n58. g8=N# 1-0\n\n"}]},
+{"name":"四步杀 · 黑后换车","title":"把白王引到 b1","kind":"Lichess · CC0 战术题","tag":"将杀证明","passed":true,"fen":"7k/2r5/7p/4P1p1/1Q3p2/5P1r/PPq2PR1/KR6 b - - 4 48","lines":[{"label":"将杀主线","note":"黑后先吃 b1 的车。白王回吃，黑车就能从 h3 沉到底线。白车与白后轮流挡将，黑车一路吃到 e1。 学习排序和将军优先都找到了这手棋。","moves":["c2b1","a1b1","h3h1","g2g1","h1g1","b4e1","g1e1"],"san":["Qxb1+","Kxb1","Rh1+","Rg1","Rxg1+","Qe1","Rxe1#"],"frames":[["7k/2r5/7p/4P1p1/1Q3p2/5P1r/PPq2PR1/KR6 b - - 4 48",false,null],["7k/2r5/7p/4P1p1/1Q3p2/5P1r/PP3PR1/Kq6 w - - 0 49",true,null],["7k/2r5/7p/4P1p1/1Q3p2/5P1r/PP3PR1/1K6 b - - 0 49",false,null],["7k/2r5/7p/4P1p1/1Q3p2/5P2/PP3PR1/1K5r w - - 1 50",true,null],["7k/2r5/7p/4P1p1/1Q3p2/5P2/PP3P2/1K4Rr b - - 2 50",false,null],["7k/2r5/7p/4P1p1/1Q3p2/5P2/PP3P2/1K4r1 w - - 0 51",true,null],["7k/2r5/7p/4P1p1/5p2/5P2/PP3P2/1K2Q1r1 b - - 1 51",false,null],["7k/2r5/7p/4P1p1/5p2/5P2/PP3P2/1K2r3 w - - 0 52",true,"0-1"]],"pgn":"[Event \"BrilliantFish study\"]\n[Site \"?\"]\n[Date \"????.??.??\"]\n[Round \"-\"]\n[White \"White\"]\n[Black \"Black\"]\n[Result \"0-1\"]\n[SetUp \"1\"]\n[FEN \"7k/2r5/7p/4P1p1/1Q3p2/5P1r/PPq2PR1/KR6 b - - 4 48\"]\n\n48... Qxb1+ 49. Kxb1 Rh1+ 50. Rg1 Rxg1+ 51. Qe1 Rxe1# 0-1\n\n"},{"label":"白后先挡","note":"如果白后在 e1 先挡住黑车，白车就来不及救王了。程序验证了两种防守。","moves":["c2b1","a1b1","h3h1","b4e1","h1e1"],"san":["Qxb1+","Kxb1","Rh1+","Qe1","Rxe1#"],"frames":[["7k/2r5/7p/4P1p1/1Q3p2/5P1r/PPq2PR1/KR6 b - - 4 48",false,null],["7k/2r5/7p/4P1p1/1Q3p2/5P1r/PP3PR1/Kq6 w - - 0 49",true,null],["7k/2r5/7p/4P1p1/1Q3p2/5P1r/PP3PR1/1K6 b - - 0 49",false,null],["7k/2r5/7p/4P1p1/1Q3p2/5P2/PP3PR1/1K5r w - - 1 50",true,null],["7k/2r5/7p/4P1p1/5p2/5P2/PP3PR1/1K2Q2r b - - 2 50",false,null],["7k/2r5/7p/4P1p1/5p2/5P2/PP3PR1/1K2r3 w - - 0 51",true,"0-1"]],"pgn":"[Event \"BrilliantFish study\"]\n[Site \"?\"]\n[Date \"????.??.??\"]\n[Round \"-\"]\n[White \"White\"]\n[Black \"Black\"]\n[Result \"0-1\"]\n[SetUp \"1\"]\n[FEN \"7k/2r5/7p/4P1p1/1Q3p2/5P1r/PPq2PR1/KR6 b - - 4 48\"]\n\n48... Qxb1+ 49. Kxb1 Rh1+ 50. Qe1 Rxe1# 0-1\n\n"}]},
+{"name":"四步杀 · 开放 h 线","title":"先送车，再请后登场","kind":"Lichess · CC0 战术题","tag":"将杀证明","passed":true,"fen":"1nkr1qnr/1pp5/p2b1p2/3N2p1/2B1P1p1/4B3/PPPNQPP1/R3R1K1 b - - 1 15","lines":[{"label":"将杀主线","note":"黑车舍在 h1，把白王引到 h 线。黑后抵达 h6 后连续将军。白王即使一路退到 f1，也避不开最后的底线杀。 学习排序和将军优先都找到了这手棋。","moves":["h8h1","g1h1","f8h6","h1g1","h6h2","g1f1","h2h1"],"san":["Rh1+","Kxh1","Qh6+","Kg1","Qh2+","Kf1","Qh1#"],"frames":[["1nkr1qnr/1pp5/p2b1p2/3N2p1/2B1P1p1/4B3/PPPNQPP1/R3R1K1 b - - 1 15",false,null],["1nkr1qn1/1pp5/p2b1p2/3N2p1/2B1P1p1/4B3/PPPNQPP1/R3R1Kr w - - 2 16",true,null],["1nkr1qn1/1pp5/p2b1p2/3N2p1/2B1P1p1/4B3/PPPNQPP1/R3R2K b - - 0 16",false,null],["1nkr2n1/1pp5/p2b1p1q/3N2p1/2B1P1p1/4B3/PPPNQPP1/R3R2K w - - 1 17",true,null],["1nkr2n1/1pp5/p2b1p1q/3N2p1/2B1P1p1/4B3/PPPNQPP1/R3R1K1 b - - 2 17",false,null],["1nkr2n1/1pp5/p2b1p2/3N2p1/2B1P1p1/4B3/PPPNQPPq/R3R1K1 w - - 3 18",true,null],["1nkr2n1/1pp5/p2b1p2/3N2p1/2B1P1p1/4B3/PPPNQPPq/R3RK2 b - - 4 18",false,null],["1nkr2n1/1pp5/p2b1p2/3N2p1/2B1P1p1/4B3/PPPNQPP1/R3RK1q w - - 5 19",true,"0-1"]],"pgn":"[Event \"BrilliantFish study\"]\n[Site \"?\"]\n[Date \"????.??.??\"]\n[Round \"-\"]\n[White \"White\"]\n[Black \"Black\"]\n[Result \"0-1\"]\n[SetUp \"1\"]\n[FEN \"1nkr1qnr/1pp5/p2b1p2/3N2p1/2B1P1p1/4B3/PPPNQPP1/R3R1K1 b - - 1 15\"]\n\n15... Rh1+ 16. Kxh1 Qh6+ 17. Kg1 Qh2+ 18. Kf1 Qh1# 0-1\n\n"}]}
+];
+      const FIELD = [];
+      const stories = [...FIELD, ...BOOK];
+      const singleColumn = matchMedia("(max-width:800px)");
+      function layoutSteps() {
+        const mobile = session === "review" && singleColumn.matches;
+        $("small-ctrl").hidden = !mobile;
+        const container = $(mobile ? "small-ctrl" : "large-ctrl");
+        const row = document.querySelector(".ctrl");
+        if (row.parentElement !== container) container.appendChild(row);
+      }
+      singleColumn.addEventListener("change", layoutSteps);
+      function story() {
+        return stories[matchNumber];
+      }
+      function line() {
+        return story().lines[lineIndex];
+      }
+      function jump(n) {
+        step = Math.max(0, Math.min(n, line().moves.length));
+        drawReview();
+      }
+      function selectReview(n) {
+        matchNumber = n;
+        lineIndex = 0;
+        step = 0;
+        reviewFlip = story().fen.split(" ")[1] === "b";
+        $("cases").value = String(n);
+        drawReview();
+      }
+      function drawReview() {
+        const s = story(),
+          l = line(),
+          frame = l.frames[step],
+          max = l.moves.length;
+        board(frame[0], l.moves[step - 1], reviewFlip, [], frame[1], Boolean(frame[2]));
+        $("case-count").textContent = matchNumber + 1 + " / " + stories.length;
+        $("case-title").textContent = s.title;
+        $("case-kind").textContent = s.kind;
+        $("verdict").textContent = s.tag;
+        $("verdict").classList.toggle("quiet", !s.passed);
+        $("case-note").textContent = l.note;
+        $("line-label").textContent = l.label;
+        const outcome = { "1-0": "白胜", "0-1": "黑胜", "1/2-1/2": "和棋" }[frame[2]];
+        $("move-counter").textContent = (outcome ? outcome + " · " : "") + step + " / " + max + " 手";
+        let moveList = "";
+        for (let i = 0; i < l.san.length; i++) {
+          const fen = l.frames[i][0].split(" ");
+          if (fen[1] === "w" || i === 0)
+            moveList += "<span>" + fen[5] + (fen[1] === "w" ? "." : "...") + "</span>";
+          moveList +=
+            '<button data-step="' +
+            (i + 1) +
+            '" class="' +
+            (step === i + 1 ? "current" : "") +
+            '">' +
+            l.san[i] +
+            "</button>";
+        }
+        $("case-moves").innerHTML = moveList;
+        $("first").disabled = $("prev").disabled = !step;
+        $("last").disabled = max === step;
+        $("next").innerHTML = (max === step ? "重看变化" : "下一步") + icon("next");
+        $("switch-line").hidden = s.lines.length < 2;
+        if (s.lines.length > 1)
+          $("switch-line").textContent = "切换到「" + s.lines[1 - lineIndex].label + "」";
+      }
+      $("switch-line").onclick = () => {
+        lineIndex = 1 - lineIndex;
+        jump(0);
+      };
+      $("first").onclick = () => jump(0);
+      $("prev").onclick = () => jump(step - 1);
+      $("next").onclick = () => jump(step === line().moves.length ? 0 : step + 1);
+      $("last").onclick = () => jump(line().moves.length);
+      $("case-moves").onclick = (e) => {
+        if (e.target.dataset.step) jump(Number(e.target.dataset.step));
+      };
+      $("copy").onclick = async () => {
+        const fen = line().frames[step][0];
+        try {
+          await textCopy(fen);
+          toast("当前局面已复制");
+        } catch {
+          window.prompt("复制此 FEN", fen);
+        }
+      };
+      $("case-save").onclick = () =>
+        download("BrilliantFish-case-" + (matchNumber + 1) + ".pgn", line().pgn);
+      $("cases").onchange = (e) => selectReview(Number(e.target.value));
+      window.addEventListener("keydown", (e) => {
+        if (
+          session !== "review" ||
+          document.querySelector("dialog[open]") ||
+          document.activeElement.tagName === "SELECT"
+        )
+          return;
+        if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+          e.preventDefault();
+          jump(step + (e.key === "ArrowRight" ? 1 : -1));
+        }
+      });
+      stories.forEach((s, i) =>
+        $("cases").add(new Option(String(i + 1).padStart(2, "0") + "   " + s.name, String(i))),
+      );
+      async function boot() {
+        reviewFlip = story().fen.split(" ")[1] === "b";
+        if (standalone) {
+          $("play-tab").hidden = true;
+          $("summary-tab").hidden = false;
+          $("metrics").hidden = true;
+          $("connection").textContent = "离线复盘 · " + stories.length + " 个局面";
+          document.title = "BrilliantFish · 关键局面复盘";
+          changeSession("review");
+          return;
+        }
+        try {
+          cap = await (await fetch("/api/info", { cache: "no-store" })).json();
+          busy = false;
+          await send([]);
+        } catch {
+          problem = true;
+          busy = false;
+          drawLive();
+        }
+      }
+      boot();
+    </script>
+  </body>
+</html>

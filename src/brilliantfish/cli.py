@@ -138,6 +138,11 @@ def _parse():
     _budget(p)
     p.add_argument("--style", action="store_true")
     p.add_argument("--movetime-ms", type=int)
+    p = sub.add_parser("play", help="open the local practice board in a browser")
+    _weights(p)
+    p.add_argument("--ranker", type=Path, help="use this JSON ranker in proof mode")
+    p.add_argument("--port", type=int, default=0, help="loopback port, default automatic")
+    p.add_argument("--no-browser", action="store_true", help="only print the local URL")
     p = sub.add_parser("uci", help="serve an offline GUI on standard input and output")
     _budget(p, uci=True)
     p.add_argument("--style", action="store_true")
@@ -315,6 +320,10 @@ def _dispatch(a):
             "san": pos.san(move.move) if move.move != "0000" else None,
             **move.as_dict(),
         }
+    if cmd == "play":
+        from .practice import run
+
+        return run(a.model, a.ranker, port=a.port, open_browser=not a.no_browser)
     if cmd == "uci":
         from .uci import serve
 
@@ -387,3 +396,21 @@ def gui():
     sibling = Path(sys.argv[0]).resolve().with_name("brilliantfish.safetensors")
     model = os.getenv("BRILLIANTFISH_MODEL") or (str(sibling) if sibling.is_file() else None)
     return main(["uci", *(["--model", model] if model else []), *sys.argv[1:]])
+
+
+def play():
+    """Double-click launcher. Only auto-pair the two adjacent pilot files."""
+    args = sys.argv[1:]
+    directory = Path(sys.argv[0]).resolve().parent
+    student = directory / "brilliantfish.safetensors"
+    ranker = directory / "brilliantfish-ranker.json"
+    defaults = []
+    if not any(arg.split("=", 1)[0] == "--model" for arg in args):
+        model = os.getenv("BRILLIANTFISH_MODEL")
+        if model:
+            defaults += ["--model", model]
+        elif student.is_file():
+            defaults += ["--model", str(student)]
+            if ranker.is_file() and not any(arg.split("=", 1)[0] == "--ranker" for arg in args):
+                defaults += ["--ranker", str(ranker)]
+    return main(["play", *defaults, *args])

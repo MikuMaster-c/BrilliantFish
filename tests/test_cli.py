@@ -61,3 +61,36 @@ def test_arena_to_pgn(tmp_path, capsys):
     assert json.loads(capsys.readouterr().out)["outcomes"]["games"] == 4
     assert cli.main(["pgn", str(path), str(pgn)]) == 0
     assert pgn.is_file() and json.loads(capsys.readouterr().out)["games"] == 4
+
+
+def test_play_cli(monkeypatch):
+    from brilliantfish import practice
+
+    calls = []
+    monkeypatch.setattr(practice, "run", lambda *args, **kwargs: calls.append((args, kwargs)))
+    assert (
+        cli.main(
+            ["play", "--model", "net", "--ranker", "rank", "--port", "8542", "--no-browser"]
+        )
+        == 0
+    )
+    assert calls == [((Path("net"), Path("rank")), {"port": 8542, "open_browser": False})]
+
+
+def test_play_launcher_uses_only_matching_local_defaults(monkeypatch, tmp_path):
+    argv = [str(tmp_path / "brilliantfish-play.exe")]
+    monkeypatch.setattr(sys, "argv", argv)
+    monkeypatch.delenv("BRILLIANTFISH_MODEL", raising=False)
+    monkeypatch.setattr(cli, "main", lambda args: args)
+    net, ranker = (
+        tmp_path / "brilliantfish.safetensors",
+        tmp_path / "brilliantfish-ranker.json",
+    )
+    ranker.touch()
+    assert cli.play() == ["play"]
+    net.touch()
+    assert cli.play() == ["play", "--model", str(net), "--ranker", str(ranker)]
+    monkeypatch.setenv("BRILLIANTFISH_MODEL", "user-model")
+    assert cli.play() == ["play", "--model", "user-model"]
+    argv.extend(["--model=another", "--no-browser"])
+    assert cli.play() == ["play", "--model=another", "--no-browser"]
