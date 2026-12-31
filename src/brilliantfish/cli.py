@@ -141,11 +141,12 @@ def _parse():
     p = sub.add_parser("play", help="open the local practice board in a browser")
     _weights(p)
     p.add_argument("--ranker", type=Path, help="use this JSON ranker in proof mode")
+    p.add_argument("--book", type=Path, help="optional local repertoire for opening practice")
     p.add_argument("--port", type=int, default=0, help="loopback port, default automatic")
     p.add_argument("--no-browser", action="store_true", help="only print the local URL")
     p = sub.add_parser("uci", help="serve an offline GUI on standard input and output")
     _budget(p, uci=True)
-    p.add_argument("--style", action="store_true")
+    p.add_argument("--style", action=argparse.BooleanOptionalAction, default=None)
 
     p = sub.add_parser("match", help="pair both variants in both colors, no live services")
     _budget(p)
@@ -323,7 +324,9 @@ def _dispatch(a):
     if cmd == "play":
         from .practice import run
 
-        return run(a.model, a.ranker, port=a.port, open_browser=not a.no_browser)
+        return run(
+            a.model, a.ranker, book_path=a.book, port=a.port, open_browser=not a.no_browser
+        )
     if cmd == "uci":
         from .uci import serve
 
@@ -334,7 +337,7 @@ def _dispatch(a):
         proof = make_player(a.proof_order, a.ranker, a.model)
         return serve(
             model_path=a.model,
-            style=bool(proof) or a.style,
+            style=bool(proof) if a.style is None else a.style,
             depth=a.depth,
             nodes=a.nodes,
             proof=proof,
@@ -391,26 +394,47 @@ def main(argv=None):
     return 0
 
 
-def gui():
-    """UCI launcher that can load a local model next to its executable."""
-    sibling = Path(sys.argv[0]).resolve().with_name("brilliantfish.safetensors")
-    model = os.getenv("BRILLIANTFISH_MODEL") or (str(sibling) if sibling.is_file() else None)
-    return main(["uci", *(["--model", model] if model else []), *sys.argv[1:]])
-
-
-def play():
-    """Double-click launcher. Only auto-pair the two adjacent pilot files."""
-    args = sys.argv[1:]
+def _launcher_options(args, *, uci):
+    """User overrides never inherit the adjacent pilot's ranker or opening repertoire."""
+    flags = {arg.split("=", 1)[0] for arg in args}
+    if "--model" in flags:
+        return []
+    model = os.getenv("BRILLIANTFISH_MODEL")
+    if model:
+        return ["--model", model]
     directory = Path(sys.argv[0]).resolve().parent
     student = directory / "brilliantfish.safetensors"
     ranker = directory / "brilliantfish-ranker.json"
-    defaults = []
-    if not any(arg.split("=", 1)[0] == "--model" for arg in args):
-        model = os.getenv("BRILLIANTFISH_MODEL")
-        if model:
-            defaults += ["--model", model]
-        elif student.is_file():
-            defaults += ["--model", str(student)]
-            if ranker.is_file() and not any(arg.split("=", 1)[0] == "--ranker" for arg in args):
-                defaults += ["--ranker", str(ranker)]
-    return main(["play", *defaults, *args])
+    book = directory / "brilliantfish-openings.json"
+    if not student.is_file():
+        return []
+    options = ["--model", str(student)]
+    if ranker.is_file() and not {"--ranker", "--proof-order"} & flags:
+        try:
+            manifest = json.loads(ranker.read_bytes())
+            expected = manifest["training"]["model_sha256"]
+        except (OSError, ValueError, TypeError, KeyError, RecursionError):
+            expected = None
+        if expected != digest(student):
+            print("Ignoring unpaired adjacent ranker and repertoire.", file=sys.stderr)
+            return options
+        options += ["--ranker", str(ranker)]
+        if uci:
+            options += ["--proof-order", "learned"]
+            if not flags & {"--style", "--no-style"}:
+                options.append("--no-style")
+        elif book.is_file() and "--book" not in flags:
+            options += ["--book", str(book)]
+    return options
+
+
+def gui():
+    """Expose learned proof search through the GUI's initially unchecked Style box."""
+    args = sys.argv[1:]
+    return main(["uci", *_launcher_options(args, uci=True), *args])
+
+
+def play():
+    """Double-click launcher with optional adjacent pilot files."""
+    args = sys.argv[1:]
+    return main(["play", *_launcher_options(args, uci=False), *args])

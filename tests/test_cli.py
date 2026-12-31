@@ -74,7 +74,9 @@ def test_play_cli(monkeypatch):
         )
         == 0
     )
-    assert calls == [((Path("net"), Path("rank")), {"port": 8542, "open_browser": False})]
+    assert calls == [
+        ((Path("net"), Path("rank")), {"book_path": None, "port": 8542, "open_browser": False})
+    ]
 
 
 def test_play_launcher_uses_only_matching_local_defaults(monkeypatch, tmp_path):
@@ -89,8 +91,42 @@ def test_play_launcher_uses_only_matching_local_defaults(monkeypatch, tmp_path):
     ranker.touch()
     assert cli.play() == ["play"]
     net.touch()
+    assert cli.play() == ["play", "--model", str(net)]
+    ranker.write_text(json.dumps({"training": {"model_sha256": cli.digest(net)}}))
     assert cli.play() == ["play", "--model", str(net), "--ranker", str(ranker)]
+    book = tmp_path / "brilliantfish-openings.json"
+    book.touch()
+    assert cli.play()[-2:] == ["--book", str(book)]
     monkeypatch.setenv("BRILLIANTFISH_MODEL", "user-model")
     assert cli.play() == ["play", "--model", "user-model"]
     argv.extend(["--model=another", "--no-browser"])
     assert cli.play() == ["play", "--model=another", "--no-browser"]
+
+
+def test_uci_auto_pair_starts_disabled_and_respects_overrides(monkeypatch, tmp_path):
+    monkeypatch.delenv("BRILLIANTFISH_MODEL", raising=False)
+    argv = [str(tmp_path / "brilliantfish-uci.exe")]
+    monkeypatch.setattr(sys, "argv", argv)
+    monkeypatch.setattr(cli, "main", lambda args: args)
+    model = tmp_path / "brilliantfish.safetensors"
+    model.write_bytes(b"weights")
+    ranker = tmp_path / "brilliantfish-ranker.json"
+    ranker.write_text(json.dumps({"training": {"model_sha256": cli.digest(model)}}))
+    auto = ["uci", "--model", str(model), "--ranker", str(ranker), "--proof-order", "learned"]
+    assert cli.gui() == [*auto, "--no-style"]
+    argv.append("--style")
+    assert cli.gui() == [*auto, "--style"]
+    argv[1:] = ["--proof-order=forcing"]
+    assert cli.gui() == ["uci", "--model", str(model), "--proof-order=forcing"]
+    argv[1:] = ["--model=mine"]
+    assert cli.gui() == ["uci", "--model=mine"]
+    argv[1:] = []
+    model.write_bytes(b"different")
+    assert cli.gui() == ["uci", "--model", str(model)]
+
+
+def test_uci_proof_respects_explicit_initial_style(monkeypatch, capsys):
+    for args, expect in [([], True), (["--no-style"], False)]:
+        monkeypatch.setattr(sys, "stdin", io.StringIO("uci\nquit\n"))
+        assert cli.main(["uci", "--proof-order", "forcing", *args]) == 0
+        assert f"default {str(expect).lower()}" in capsys.readouterr().out

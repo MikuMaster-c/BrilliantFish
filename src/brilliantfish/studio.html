@@ -385,6 +385,19 @@
         border-radius: 12px;
         grid-template-columns: 1fr 1fr;
       }
+      #modes:has([data-mode="opening"]:not([hidden])) {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      #sprint {
+        margin-top: 10px;
+        font-size: 13px;
+        width: 100%;
+        min-height: 38px;
+      }
+      #modes button {
+        padding-left: 3px;
+        padding-right: 3px;
+      }
       .segment button {
         border: 1px solid transparent;
         border-radius: 9px;
@@ -898,10 +911,12 @@
             <div class="segment" id="modes">
               <button data-mode="control" class="selected">基础搜索</button>
               <button data-mode="proof">弃子寻杀</button>
+              <button data-mode="opening" hidden>开局实验</button>
             </div>
             <p id="mode-note" class="muted">
               学生模型排序，自主搜索决定走法。开始对局后可通过新对局更换设置。
             </p>
+            <button id="sprint" class="soft" hidden>直接从弃马局面练起</button>
           </div>
           <div class="section tight">
             <div class="row">
@@ -990,47 +1005,69 @@
         <div class="kicker">BrilliantFish · CPU 小试</div>
         <button class="icon close" aria-label="关闭"></button>
       </div>
-      <h2>对模拟棋手能赢，妙手还没变多</h2>
+      <h2>5 盘弃马获胜，来自同一种双攻</h2>
       <p>
-        网络有 68,261 个参数。训练使用自建标签和 Lichess 的 CC0
-        数据，实战靠学生模型和本地搜索。“合格”由本地规则判定，与 Chess.com 的双叹号不能直接等同。
+        在 Maia-3 的 500 档确认赛里，两版各赢 192 盘。加上开局表后，赢棋且走出合格弃子的对局从 0 盘增至
+        5 盘。它们只涉及两个局面，都靠弃马争取中心兵双攻。
       </p>
-      <h3>换色对弈</h3>
+      <h3>同一模型，加开局表有什么变化？</h3>
       <table>
         <thead>
           <tr>
-            <th>Maia-3 对手设置</th>
-            <th>基础版</th>
-            <th>风格版</th>
+            <th>模拟对手</th>
+            <th>弃子寻杀</th>
+            <th>开局实验</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td>500 · 同分优先</td>
-            <td>20 胜</td>
-            <td>20 胜</td>
+            <td>500 档</td>
+            <td>192 胜</td>
+            <td>192 胜</td>
           </tr>
           <tr>
-            <td>500 · 弃子寻杀</td>
-            <td>20 胜</td>
-            <td>20 胜</td>
-          </tr>
-          <tr>
-            <td>1500 · 弃子寻杀</td>
-            <td>16 胜 3 负</td>
-            <td>16 胜 3 负</td>
+            <td>1500 档</td>
+            <td>48 胜 4 和 12 负</td>
+            <td>
+              51 胜 4 和 8 负
+              <br />
+              1 盘未决
+            </td>
           </tr>
         </tbody>
       </table>
       <p class="desc">
-        每格 20 盘。1500 档各有 1
-        盘达到步数上限，列为未决。等级设置是模拟条件，无法推算真人等级分。已复核对局中，两版赢且含合格弃子的局数相同。
+        两版都能复查重复局面。1500 档各 64 盘，加库后仅 1 盘赢且有合格弃子，另有 1 盘负、1
+        盘未决也出现了合格弃子。多赢的 3 盘来自未走到目标弃马的对局。模拟档位无法推算真人等级分。
       </p>
-      <h3>模型与复核</h3>
+      <h3>取消弃马会怎样？</h3>
       <p class="desc">
-        独立测试集 796 个局面。学生网络首选与教师一致率 33.4%，前三着覆盖率 55.2%。独立确认的 512
-        个弃子主题局面中，基础搜索命中 133 个，增加寻杀证明后为 135 个，简单的将军优先对照也达到 135
-        个。相同确认集的 1,024 个实战局面未出现同类增量。
+        赛后从头重放相同的开局，保留准备着。500 档的 5 盘取消弃马后仍然全胜，但合格弃子全部消失。1500
+        档有 1 盘从负变胜。弃子与输赢都值得复盘，这几个分支无法预测下一盘的结果。
+      </p>
+      <h3>从第一轮到确认赛</h3>
+      <p class="desc">
+        最早的 160 盘诊断与模拟对弈没有增加合格弃子胜局。初版开局表在 96 盘小试中增加了 2
+        盘，却也因反复将军和了 1 盘。后续才加入重复复查和部分续着。实验模式默认关闭。
+      </p>
+      <h3>模型学到了什么？</h3>
+      <p class="desc">
+        68,261 个参数，使用 Lichess CC0 数据与本地标签训练。796 个测试局面中，模型首选与教师一致率
+        33.4%，前三着覆盖率 55.2%。独立的 512 道弃子题经深度 16 复查，基础搜索命中 135 道，加寻杀后命中
+        137 道，简单的将军优先也能达到 137 道。在另外 1,024 个实战局面中未出现这种改进。
+      </p>
+      <p class="desc">
+        另取 1,024 个随机实战局面，四次初始化的平均结果显示，训练局面从 1,630 增至 6,546
+        后，网络首选与教师的一致率从 18.87% 升到 22.24%，经搜索后从 37.21% 升到
+        37.70%。没有新增通过严格复查的弃子。
+      </p>
+      <p class="desc">
+        “合格”按本地规则判定，不能等同于 Chess.com 的双叹号。实战使用学生模型与本地搜索，Stockfish
+        仅在离线研究中参与评审。
+      </p>
+      <h3 id="extra-title" hidden>开局实验</h3>
+      <p class="desc" id="extra-hint" hidden>
+        新对局先选「开局实验」，再选执色。你可以从第一手开始下，也可以直接练习防守弃马。开局库来自离线准备，局面不匹配时自动恢复自主搜索。重复局面还会再算一层。实验有风险，默认关闭。
       </p>
       <h3>怎么读棋盘</h3>
       <p class="desc">
@@ -1249,6 +1286,13 @@
           msg = (terminal[game.reason] || "对局结束") + " · " + ended + "。可导出棋谱留作复盘。";
         }
         if (!busy && !ended && game?.decision) {
+          if (game.decision.reason === "book_setup") msg = "引擎按开局表走了一手准备着。轮到你走。";
+          if (game.decision.reason === "book_target")
+            msg = "引擎按准备好的路线献马了。你可以吃马，也可以试试其他防守。";
+          if (game.decision.reason === "book_follow")
+            msg = "这手回应来自预先复核的开局表。后面由模型和本地搜索继续走。";
+          if (game.decision.reason === "conversion")
+            msg = "引擎额外算了一层，找到了避免重复局面的走法。";
           if (game.decision.reason === "proved_offer")
             msg = "引擎发现弃子后有强制将杀，已逐一检查合法防守。";
           if (game.decision.reason === "proof_continuation") msg = "引擎正在执行已经验证的将杀变化。";
@@ -1265,10 +1309,17 @@
         $("mode-note").textContent =
           mode === "proof"
             ? (cap.learned ? "学习排序提名弃子。" : "将军优先提名弃子。") +
-              "只有验证了所有防守都被将杀，才会改招。"
+              "证明能应对全部防守才改走弃子。遇到重复局面会额外复查。"
             : (cap.model ? "学生模型参与走法排序。" : "按棋子价值和位置搜索。") +
               "你落下第一手后，执色与策略锁定到新对局。";
+        if (mode === "opening")
+          $("mode-note").textContent =
+            "按离线开局表争取弃马机会，重复局面可能多算一层。这个实验模式仍可能出错。";
         const lock = busy || n > (human === "b" ? 1 : 0);
+        document.querySelector('[data-mode="opening"]').hidden = !cap.opening;
+        $("extra-title").hidden = $("extra-hint").hidden = !cap.opening;
+        $("sprint").hidden = !cap.opening || mode !== "opening" || n > (human === "b" ? 1 : 0);
+        $("sprint").disabled = busy || problem;
         for (const b of all("[data-side]")) {
           b.disabled = lock;
           b.classList.toggle("selected", b.dataset.side === human);
@@ -1376,6 +1427,12 @@
       $("undo").onclick = () => {
         const drop = game.turn === human ? 2 : 1;
         send(game.moves.slice(0, Math.max(0, game.moves.length - drop)));
+      };
+      $("sprint").onclick = () => {
+        if (busy || mode !== "opening" || !cap.opening) return;
+        const prefix =
+          human === "w" ? "e2e4 e7e5 g1f3 b8c6 f1c4 g8f6 b1c3" : "e2e4 e7e5 g1f3 b8c6 b1c3 f8c5";
+        send(prefix.split(" "), true);
       };
       $("save").onclick = () => download("BrilliantFish-" + mode + ".pgn", game.pgn);
       function canPlay() {

@@ -16,8 +16,10 @@ from socketserver import TCPServer
 
 from . import matches
 from .certified import ProofPlayer
+from .conversion import protect
 from .player import Predictor, choose
 from .ranking import Ranker
+from .repertoire import Repertoire
 from .rules import Position
 
 _LOOPBACK = "127.0.0.1"
@@ -54,11 +56,19 @@ def _reason(pos: Position) -> str:
     return "insufficient_material"
 
 
-def _turn(data: object, model: Predictor | None, proof: ProofPlayer) -> dict:
+def _turn(
+    data: object, model: Predictor | None, proof: ProofPlayer, book: Repertoire | None = None
+) -> dict:
     if not isinstance(data, dict) or data.keys() != {"moves", "human", "mode", "play"}:
         raise _BadTurn("Expected moves, human, mode and play.")
     moves, human, mode, play = data["moves"], data["human"], data["mode"], data["play"]
-    if human not in ("w", "b") or mode not in ("control", "proof") or type(play) is not bool:
+    if mode == "opening" and book is None:
+        raise _BadTurn("An opening repertoire is required.")
+    if (
+        human not in ("w", "b")
+        or mode not in ("control", "proof", "opening")
+        or type(play) is not bool
+    ):
         raise _BadTurn("Invalid side, mode or play flag.")
     if not isinstance(moves, list) or len(moves) > _MAX_PLIES:
         raise _BadTurn("Invalid move list or game too long.")
@@ -73,7 +83,7 @@ def _turn(data: object, model: Predictor | None, proof: ProofPlayer) -> dict:
 
     # A board preview can occur between the CPU move and the human's reply.
     # Check the last CPU position in that case, with the entire history.
-    if mode != "proof" or not moves or pos.outcome():
+    if mode == "control" or not moves or pos.outcome():
         proof.reset()
     else:
         expected = proof.plan.follow(previous if pos.turn == human else pos)
@@ -85,17 +95,25 @@ def _turn(data: object, model: Predictor | None, proof: ProofPlayer) -> dict:
         if len(moves) == _MAX_PLIES:
             raise _BadTurn("Game too long.")
         probes = 0
-        if mode == "proof":
+        entry = None
+        if mode in ("proof", "opening"):
             trial = proof.decide(pos, model=model, depth=2, nodes=6000, shared_limit=True)
             choice, probes = trial.selected, trial.spent
+            # Both variants in the paired confirmation share the repetition check.
+            rescue = protect(pos, choice, model=model)
+            choice = rescue.choice
+            probes += rescue.extra_nodes
+            if mode == "opening" and book and not trial.certificate:
+                entry = book.lookup(pos, choice)
         else:
             choice = choose(pos, model=model, style=False, depth=2, nodes=6000)
-        san.append(pos.san(choice.move))
-        pos = pos.play(choice.move)
+        played = entry.move if entry else choice.move
+        san.append(pos.san(played))
+        pos = pos.play(played)
         decision = dict(
-            move=choice.move,
-            reason=choice.reason,
-            depth=choice.depth,
+            move=played,
+            reason="book_" + entry.kind if entry else choice.reason,
+            depth=0 if entry else choice.depth,
             nodes=choice.nodes + probes,
         )
 
@@ -127,6 +145,7 @@ class _Server(HTTPServer):
     # Serial requests share the CPU model but keep a separate plan per browser tab.
     model: Predictor | None
     proof: ProofPlayer
+    book: Repertoire | None
     page: bytes
     tabs: OrderedDict[str, ProofPlayer]
 
@@ -205,6 +224,7 @@ class _Handler(BaseHTTPRequestHandler):
                 dict(
                     model=self.server.model is not None,
                     learned=self.server.proof.method == "learned",
+                    **({"opening": True} if self.server.book else {}),
                 )
             )
         else:
@@ -260,7 +280,7 @@ class _Handler(BaseHTTPRequestHandler):
             if len(h.get_all("X-Practice-Tab", [])) > 1:
                 raise _BadTurn("Duplicate practice tab.")
             proof = self.server.player(h.get("X-Practice-Tab"))
-            result = _turn(data, self.server.model, proof)
+            result = _turn(data, self.server.model, proof, self.server.book)
         except _BadTurn as exc:
             self._json({"error": str(exc)}, 400)
         except Exception:
@@ -275,6 +295,7 @@ def make_server(
     model_path: Path | None,
     ranker_path: Path | None = None,
     *,
+    book_path: Path | None = None,
     port: int = 0,
     page: bytes | None = None,
 ) -> HTTPServer:
@@ -283,6 +304,9 @@ def make_server(
         raise ValueError("invalid port")
     if ranker_path is not None and model_path is None:
         raise ValueError("a ranker requires a student model")
+    if book_path is not None and (ranker_path is None or model_path is None):
+        raise ValueError("a repertoire requires the student and the ranker")
+    book = Repertoire.load(book_path, model_path, ranker_path) if book_path else None
     if page is None:
         page = files("brilliantfish").joinpath("studio.html").read_bytes()
     if not isinstance(page, bytes):
@@ -296,6 +320,7 @@ def make_server(
     server = _Server((_LOOPBACK, port), _Handler)
     server.model, server.proof, server.page = model, proof, page
     server.tabs = OrderedDict()
+    server.book = book
     return server
 
 
@@ -303,11 +328,12 @@ def run(
     model_path: Path | None,
     ranker_path: Path | None = None,
     *,
+    book_path: Path | None = None,
     port: int = 0,
     open_browser: bool = True,
 ) -> None:
     """Run until Ctrl+C. No game files or access logs are written."""
-    with make_server(model_path, ranker_path, port=port) as server:
+    with make_server(model_path, ranker_path, book_path=book_path, port=port) as server:
         url = f"http://{_LOOPBACK}:{server.server_port}/"
         print(url, flush=True)
         if open_browser:
