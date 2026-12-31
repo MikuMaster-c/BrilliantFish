@@ -153,8 +153,12 @@ def _example(row: dict, pos: Position) -> _Example:
     return _Example(row["source"], board, actions.astype(np.uint8), policy, best, wdl, style)
 
 
-def _read(path: Path, selected: set[str]) -> tuple[str, dict, dict[str, list[_Example]]]:
+def _read(path: Path, selected: set[str]) -> tuple[str, dict, dict[str, Sequence[_Example]]]:
     """Check provenance across all splits, retaining only requested examples."""
+    if Path(path).is_dir():
+        from .packed import read
+
+        return read(Path(path), selected)
     groups, keys = {}, {}
     counts = dict.fromkeys(_SPLITS, 0)
     data = {s: [] for s in selected}
@@ -287,7 +291,7 @@ def _summarize(totals: Counter, ranking: np.ndarray) -> dict:
 
 def _epoch(
     model: Student,
-    examples: list[_Example],
+    examples: Sequence[_Example],
     config: TrainConfig,
     optimizer: torch.optim.AdamW | None = None,
     epoch: int = 0,

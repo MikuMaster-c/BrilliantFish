@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from time import perf_counter
 
+from .certified import ProofPlayer
 from .player import MATE, MATE_THRESHOLD, Predictor, choose
 from .rules import Position
 
@@ -87,6 +88,7 @@ def _score(cp: int) -> str:
 class _Engine:
     def __init__(self, style: bool, depth: int, nodes: int):
         self.model: Predictor | None = None
+        self.proof: ProofPlayer | None = None
         self.style = style
         self.depth, self.nodes = depth, nodes
         self.position: Position | None = Position()
@@ -130,20 +132,24 @@ class _Engine:
     def _search(self, pos: Position, style: bool, limits: _Limits) -> None:
         start = perf_counter()
         try:
-            result = choose(
-                pos,
+            budget = dict(
                 model=self.model,
-                style=style,
                 depth=limits.depth,
                 nodes=limits.nodes,
                 movetime_ms=limits.movetime_ms,
                 stop=self._stop,
             )
+            probes = 0
+            if style and self.proof:
+                trial = self.proof.decide(pos, **budget, shared_limit=True)
+                result, probes = trial.selected, trial.spent
+            else:
+                result = choose(pos, **budget, style=style)
             move = result.move
             elapsed = int(1000 * (perf_counter() - start))
             info = (
                 f"info depth {result.depth} score {_score(result.cp)} "
-                f"nodes {result.nodes} time {elapsed}"
+                f"nodes {result.nodes + probes} time {elapsed}"
             )
             if result.pv:
                 info += " pv " + " ".join(result.pv)
@@ -189,6 +195,8 @@ class _Engine:
         elif name in ("ucinewgame", "position"):
             self.finish(discard=True)
             try:
+                if name == "ucinewgame" and self.proof:
+                    self.proof.reset()
                 self.position = Position() if name == "ucinewgame" else _position(args)
             except ValueError as exc:
                 self.reject(name, f"invalid position ({exc})")
@@ -219,9 +227,11 @@ def serve(
     style: bool = False,
     depth: int = 3,
     nodes: int = 20_000,
+    proof: ProofPlayer | None = None,
 ) -> None:
     """Serve UCI commands on stdin/stdout. Only an explicit model needs PyTorch."""
     engine = _Engine(style, depth, nodes)
+    engine.proof = proof
     previous_threads = None
     try:
         # Keep console reads on the main thread, including on Windows.

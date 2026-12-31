@@ -192,14 +192,51 @@ def annotate(base, engine, depth):
     print(report)
 
 
+def middle(base):
+    raw = base / "raw"
+    fetch_samples(raw, extension=True)
+    groups, keys = set(), set()
+    for origin in [
+        base / "pilot/positions.jsonl",
+        base / "dev/challenge.jsonl",
+        base / "confirm/challenge.jsonl",
+    ]:
+        for r in read(origin):
+            groups.add(r["group"])
+            keys.add(canonical(Position(r["fen"])))
+    for sample in iter_puzzles(raw / "puzzles.part.zst", limit=1000):
+        groups.add(sample.group)
+        keys.add(canonical(sample.position))
+    for stage, month in [("aug", "2026-08"), ("jul", "2026-07")]:
+        path = base / stage / "challenge.jsonl"
+        records, report = draw(
+            raw / f"standard-{month}.part.zst", groups, keys, stage, puzzles=False
+        )
+        random.Random(f"{SEED}:{stage}").shuffle(records)
+        write_rows(path, records)
+        write_json(
+            path.with_suffix(".manifest.json"),
+            {
+                "month": month,
+                "seed": SEED,
+                "sha256": digest(path),
+                "games": report,
+                "selected": dict(Counter(r["stratum"] for r in records)),
+            },
+        )
+        print(stage, len(records), flush=True)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("stage", choices=["prepare", "dev", "confirm"])
+    parser.add_argument("stage", choices=["prepare", "dev", "confirm", "middle", "aug", "jul"])
     parser.add_argument("--runs", type=Path, default=Path("runs"))
     parser.add_argument("--depth", type=int, default=12)
     parser.add_argument("--stockfish", type=Path, default=os.getenv("BRILLIANTFISH_STOCKFISH"))
     args = parser.parse_args()
-    if args.stage == "prepare":
+    if args.stage == "middle":
+        middle(args.runs)
+    elif args.stage == "prepare":
         prepare(args.runs)
     else:
         if not args.stockfish:

@@ -8,6 +8,7 @@ from contextlib import ExitStack
 from pathlib import Path
 
 from . import arena
+from .certified import make_player
 from .fetch import digest, write_json
 from .judge import VERSION, review
 from .player import choose
@@ -48,6 +49,8 @@ def play_match(
     opponent: str = "capture",
     command: Sequence[str] | None = None,
     max_plies: int = 200,
+    proof_order: str | None = None,
+    ranker: Path | None = None,
     progress: Callable[[int, int], None] | None = None,
 ) -> dict:
     """Keep the schedule fixed. Never credit opponent setup failures as wins."""
@@ -63,14 +66,29 @@ def play_match(
     if weights and digest(weights) != weights_digest:
         raise ValueError("weights changed while loading")
     reasons, selected_depths = Counter(), Counter()
+    rank_digest = digest(ranker) if ranker else None
+    extension = make_player(proof_order, ranker, weights)
+    if ranker and rank_digest != digest(ranker):
+        raise ValueError("ranker changed while loading")
+    proof_spent = 0
 
     def selector(variant: str):
         def evaluate(pos: Position) -> str:
-            choice = choose(pos, model=net, depth=depth, nodes=nodes, style=variant == "style")
+            nonlocal proof_spent
+            if variant == "style" and extension:
+                trial = extension.decide(pos, model=net, depth=depth, nodes=nodes)
+                proof_spent += trial.spent
+                choice = trial.selected
+            else:
+                choice = choose(
+                    pos, model=net, depth=depth, nodes=nodes, style=variant == "style"
+                )
             reasons[variant, choice.reason] += 1
             selected_depths[variant, choice.depth] += 1
             return choice.move
 
+        if extension and variant == "style":
+            evaluate.reset = extension.reset
         return evaluate
 
     variants = {v: selector(v) for v in ("control", "style")}
@@ -113,6 +131,9 @@ def play_match(
     rows = list(arena.read_jsonl(output))
     report = {
         "model_sha256": weights_digest,
+        "proof_order": proof_order,
+        "ranker_sha256": rank_digest,
+        "proof_probes": proof_spent,
         "transcript_sha256": digest(output),
         "depth": depth,
         "nodes": nodes,

@@ -47,6 +47,12 @@ def _budget(p, *, uci=False):
     p.add_argument("--depth", type=int, default=3 if uci else 2)
     p.add_argument("--nodes", type=int, default=20000 if uci else 6000)
     _weights(p)
+    p.add_argument(
+        "--proof-order",
+        choices=("forcing", "policy", "style", "joint", "learned"),
+        help="enable verified offers instead of the tie rule",
+    )
+    p.add_argument("--ranker", type=Path, help="JSON for --proof-order learned")
 
 
 def _parse():
@@ -60,7 +66,7 @@ def _parse():
     p = sub.add_parser("fetch", help="download only the pinned CC0 pilot prefixes (4 MiB)")
     p.add_argument("--raw", type=Path, default=RAW)
     p.add_argument(
-        "--extension", action="store_true", help="get the two follow-up months instead"
+        "--extension", action="store_true", help="get the four follow-up months instead"
     )
     p = sub.add_parser("prepare", help="group and deduplicate the pilot")
     p.add_argument("--raw", type=Path, default=RAW)
@@ -81,6 +87,9 @@ def _parse():
     p.add_argument("--verify", type=int, default=12)
     p.add_argument("--chunk", type=int, default=64)
 
+    p = sub.add_parser("pack", help="prepare a streaming training cache on disk")
+    p.add_argument("--input", type=Path, default=LABELS)
+    p.add_argument("--output", type=Path, default=PILOT / "packed")
     p = sub.add_parser("train", help="distill on the CPU, choose the best validation epoch")
     p.add_argument("--input", type=Path, default=LABELS)
     p.add_argument("--output", type=Path, default=STUDENT)
@@ -100,6 +109,12 @@ def _parse():
     ):
         p.add_argument("--" + name, type=type(value), default=value)
 
+    p = sub.add_parser(
+        "train-ranker", help="fit the proposal order using the training split only"
+    )
+    p.add_argument("--input", type=Path, default=LABELS)
+    p.add_argument("--model", type=Path, default=STUDENT / "best.safetensors")
+    p.add_argument("--output", type=Path, default=STUDENT / "ranker.json")
     p = sub.add_parser("evaluate", help="score one fixed model on one split")
     p.add_argument("--input", type=Path, default=LABELS)
     p.add_argument("--model", type=Path, default=STUDENT / "best.safetensors")
@@ -223,12 +238,22 @@ def _dispatch(a):
                 chunk=a.chunk,
                 progress=_progress,
             )
+    if cmd == "pack":
+        from .packed import pack
+
+        return pack(a.input, a.output)
     if cmd == "train":
         from .learn import TrainConfig, train
 
         cfg = TrainConfig(**{key: vars(a)[key] for key in TrainConfig.__dataclass_fields__})
         report = train(a.input, a.output, cfg, resume=a.resume)
         return {key: value for key, value in report.items() if key != "history"}
+    if cmd == "train-ranker":
+        from .ranking import train as train_ranker
+
+        return train_ranker(
+            a.input, a.model, a.output, lambda n: print(n, file=sys.stderr, flush=True)
+        )
     if cmd == "evaluate":
         from .learn import evaluate
         from .student import Student
@@ -254,10 +279,29 @@ def _dispatch(a):
                 continuations=a.continuations,
             )
     if cmd == "choose":
+        from .certified import make_player
         from .matches import load_player
         from .player import choose
 
         pos = _replay(a)
+        proof = make_player(a.proof_order, a.ranker, a.model)
+        if proof:
+            trial = proof.decide(
+                pos,
+                model=load_player(a.model),
+                depth=a.depth,
+                nodes=a.nodes,
+                movetime_ms=a.movetime_ms,
+            )
+            d = trial.selected
+            return {
+                "fen": pos.fen,
+                "san": pos.san(d.move) if d.move != "0000" else None,
+                **d.as_dict(),
+                "proof_probes": trial.spent,
+                "certificate": trial.certificate,
+                "attempts": trial.attempts,
+            }
         move = choose(
             pos,
             model=load_player(a.model),
@@ -276,7 +320,16 @@ def _dispatch(a):
 
         if not (1 <= a.depth <= 64 and 1 <= a.nodes <= 1_000_000):
             raise ValueError("require depth 1..64 and nodes 1..1000000")
-        return serve(model_path=a.model, style=a.style, depth=a.depth, nodes=a.nodes)
+        from .certified import make_player
+
+        proof = make_player(a.proof_order, a.ranker, a.model)
+        return serve(
+            model_path=a.model,
+            style=bool(proof) or a.style,
+            depth=a.depth,
+            nodes=a.nodes,
+            proof=proof,
+        )
     if cmd == "match":
         from .matches import play_match
 
@@ -288,6 +341,8 @@ def _dispatch(a):
             depth=a.depth,
             nodes=a.nodes,
             n_openings=a.openings,
+            proof_order=a.proof_order,
+            ranker=a.ranker,
             seeds=tuple(a.seeds),
             opponent=a.opponent,
             command=a.command,

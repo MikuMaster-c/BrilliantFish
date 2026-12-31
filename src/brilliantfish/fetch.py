@@ -25,6 +25,8 @@ EXTENSION = {
     )
     for month, pin in [
         ("2026-10", "d58c5b686f7cf0a495ffd9398bbaffd44ead8e9a39c6bafa93401d0ba20cdee6"),
+        ("2026-08", "c7eec4bdb3690ce617b0e39d086cdd9ffdb7ec0e630f94cf3ec08c590cb8eda0"),
+        ("2026-07", "05f090d1db000d9d339c427364e6592a2381ba2a7ac8e5e96ec66d06334fc285"),
         ("2026-09", "1ab89365391bdad0d71cc9f85ba5193470de61f956f7141962ac9d441a975098"),
     ]
 }
