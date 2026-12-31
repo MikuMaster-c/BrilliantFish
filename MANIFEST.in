@@ -1,0 +1,8 @@
+include LICENSE NOTICE uv.lock
+include examples/diagnostics.jsonl docs/model-card.md
+recursive-include experiments *.py
+recursive-include tests *.py
+recursive-include docs/research *.md
+exclude docs/research/chesscom-brilliant.md
+include docs/results/cpu-results.json
+global-exclude *.py[cod] *.pgn *.pt *.safetensors *.zst
