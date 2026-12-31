@@ -9,3 +9,9 @@ BrilliantFish 是一个国际象棋 AI 实验项目，目标是在保持胜算�
 - 在相同对手和用时下，比较胜率与每局精彩着法数，评估棋风变化对棋力的影响。
 
 项目处于规划阶段。精彩着法的判定标准将由项目自行定义。
+
+## 许可证
+
+本项目采用 [MIT + NO CLAUDE License 1.0](LICENSE)（`LicenseRef-MITNC-1.0`）。第 2 条将 Anthropic 及条款定义的相关主体排除在授权范围之外。其他使用者可按条款商用和再分发。
+
+[上游 v1.0 原文](https://github.com/the-shop/mitnc/blob/5230ebdd3ca877695d18482a0c079fd1074df595/LICENSE)仅替换了版权署名。第三方引擎和资料按各自的许可或使用条款处理。
