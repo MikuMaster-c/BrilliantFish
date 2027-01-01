@@ -17,7 +17,7 @@ from brilliantfish.player import choose
 from brilliantfish.prepare import canonical, restore
 from brilliantfish.ranking import Ranker
 from brilliantfish.rules import Position
-from brilliantfish.sources import iter_game_decisions
+from brilliantfish.sources import iter_game_decisions, iter_games
 from brilliantfish.teacher import Stockfish
 
 from . import curve_data, win_calibration
@@ -63,6 +63,15 @@ def prepare(runs, name):
         keys.update((row["before"], row["after"]))
     month = PANELS[name]
     path = win_calibration.source(folder, month)
+    if month == "2026-11":
+        # The first two MiB overlap the original pilot. Drop even unused games
+        # from the pilot's complete prefix before considering the later records.
+        from brilliantfish.fetch import SOURCES
+
+        pilot = curve_data.checked(runs / "raw/standard.part.zst", SOURCES["standard"][1])
+        if not path.read_bytes().startswith(pilot.read_bytes()):
+            raise ValueError("unexpected November prefix")
+        groups.update(sample.group for sample in iter_games(pilot))
     games = curve_data.eligible(iter_game_decisions(path), groups, keys)
     rows, counts = curve_data.draw(games, **COUNTS)
     curve_data.validate(rows, groups, keys)

@@ -11,7 +11,7 @@ from dataclasses import dataclass, replace
 from threading import Event
 
 from .certified import order, propose
-from .player import _INF, MATE_THRESHOLD, Decision, Predictor, _Interrupted, _Search
+from .player import _INF, MATE_THRESHOLD, Decision, Predictor, _Interrupted, _moves, _Search
 from .ranking import Ranker
 from .rules import Position
 from .tactics import _gain, offers
@@ -204,6 +204,21 @@ def _viable(search: _Search, pos: Position, move: str, shallow: int) -> int | No
     return -child
 
 
+def _survives_forcing_replies(search: _Search, pos: Position, move: str) -> bool:
+    """Check every capture, promotion and check one ply beyond the three prices.
+
+    A sacrifice can work if taken yet allow a much stronger capture elsewhere.
+    This is a veto only. A narrow search window yields bounds, not probabilities.
+    """
+    after = pos.play(move)
+    for reply in _moves(after, tactical=True, checks=True):
+        # Back to the original mover. Search to ply five, including quiet moves.
+        value, _ = search.visit(after.play(reply), 3, 2, -121, -120)
+        if value < -120:
+            return False
+    return True
+
+
 def compare_offers(
     pos: Position,
     base: Decision,
@@ -296,8 +311,17 @@ def compare_offers(
             if candidate.cost == 0:
                 break
         search.poll()
-        status = "compared" if accepted else "screened"
-        return Comparison(base, search.nodes, status, tuple(accepted))
+        if not accepted:
+            return Comparison(base, search.nodes, "screened")
+        # Only remove options. Do not use extra time to generate different offers
+        # or spend nodes on a move which is beyond even the largest allowance.
+        checked = tuple(
+            c
+            for c in accepted
+            if c.cost > MAX_RISK or _survives_forcing_replies(search, pos, c.move)
+        )
+        search.poll()
+        return Comparison(base, search.nodes, "compared" if checked else "refuted", checked)
     except _Interrupted:
         return Comparison(base, search.nodes, "incomplete")
 

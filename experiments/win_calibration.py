@@ -28,7 +28,7 @@ MONTHS = {
     "2026-08": "c7eec4bdb3690ce617b0e39d086cdd9ffdb7ec0e630f94cf3ec08c590cb8eda0",
     "2026-09": "1ab89365391bdad0d71cc9f85ba5193470de61f956f7141962ac9d441a975098",
     "2026-10": "d58c5b686f7cf0a495ffd9398bbaffd44ead8e9a39c6bafa93401d0ba20cdee6",
-    "2026-11": "93e12930ac3bda3666c1c4e614d30498b1b578849f00b6eb84fee863516cf234",
+    "2026-11": "297ec59d57abc9ada7b3e3244ad484f3e48e0c6c691b9d1c2c0f42c8144c029e",
 }
 SEED = 7719
 HOLDOUT = "2026-01"
@@ -38,8 +38,10 @@ ROOT = Path("runs/win-risk")
 
 def source(root: Path, month: str) -> Path:
     pin = MONTHS[month]
-    size = (8 if month <= HOLDOUT else 2) * 1024**2
-    path = root / "raw" / f"{month}.part.zst"
+    mib = 8 if month <= HOLDOUT else 4 if month == "2026-11" else 2
+    size = mib * 1024**2
+    suffix = ".4m" if mib == 4 else ""
+    path = root / "raw" / f"{month}{suffix}.part.zst"
     if not path.exists():
         req = Request(
             f"https://database.lichess.org/standard/lichess_db_standard_rated_{month}.pgn.zst",

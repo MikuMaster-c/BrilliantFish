@@ -2,15 +2,21 @@
 
 import hashlib
 import json
+import math
 import re
 import tomllib
 from pathlib import Path
+
+from brilliantfish import __version__, risk
+from experiments import risk_report, risk_studies
+from experiments.coverage_audit import fingerprint
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_mitfc_release_and_upstream_attribution():
     manifest = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+    assert manifest["version"] == __version__
     assert manifest["license"] == "LicenseRef-MITFC-1.0"
     originals = {
         "LICENSE": "e1c22c1df6866dd24691ef02cd6f1a1bfcdecee0a18a4aa30de4d38df922f479",
@@ -35,9 +41,7 @@ def test_local_handbook_links():
             assert dest.is_relative_to(ROOT) and dest.is_file(), (file, url)
 
 
-def test_public_aggregates_match_across_studies():
-    r = json.loads((ROOT / "docs/results/cpu-results.json").read_bytes())
-
+def test_no_raw_games_or_local_identifiers_in_public_reports():
     def validate(v):
         if isinstance(v, dict):
             assert not v.keys() & {
@@ -62,7 +66,12 @@ def test_public_aggregates_match_across_studies():
                 r"(?:[a-z]:[\\/]|/home/|/users/|(?:[prnbqk1-8]+/){7})", v, re.I
             )
 
-    validate(r)
+    for path in (ROOT / "docs/results").glob("*.json"):
+        validate(json.loads(path.read_bytes()))
+
+
+def test_public_aggregates_match_across_studies():
+    r = json.loads((ROOT / "docs/results/cpu-results.json").read_bytes())
     data = r["datasets"]
     for key in ("positions", "mother_games"):
         assert sum(d[key] for d in data["splits"].values()) == data[key]
@@ -89,3 +98,73 @@ def test_cpu_launch_does_not_need_pytest_to_supply_packaging():
     manifest = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
     learn = manifest["optional-dependencies"]["learn"]
     assert {"packaging", "torch", "safetensors"} <= {item.split("==", 1)[0] for item in learn}
+
+
+def test_risk_protocol_reproduces_all_pricing_checks_and_test_splits():
+    folder = ROOT / "docs/results"
+    r = json.loads((folder / "brilliance-risk.json").read_bytes())
+    assert r["protocol"] == "brilliance-risk-0.2"
+    assert r["common"]["extra"] == risk.EXTRA_NODES
+    assert (
+        r["selectors"]["defence"]
+        == risk_report.DEFENCE
+        == fingerprint(Path(risk.__file__).read_text("utf-8"))
+    )
+    for key in ("calibration", "auxiliary"):
+        expected = r["common"][key + "_sha256"]
+        assert hashlib.sha256((folder / f"win-{key}.json").read_bytes()).hexdigest() == expected
+    assert r["panels"].keys() == risk_report.SCHEDULE.keys()
+    for name, panel in r["panels"].items():
+        assert set(panel["versions"]) == set(risk_report.SCHEDULE[name])
+        for run in panel["versions"].values():
+            n = run["decisions"]
+            assert n == sum(run["statuses"].values()) == 3072
+            assert run["price_checks"] == n * (1 + risk.MAX_RISK)
+            for review in run["reviews"].values():
+                assert review.keys() == {"natural", "offer"}
+                for group in review.values():
+                    last = 0
+                    for cap in [0, 1, 3, 5, 10, 20]:
+                        v = group[str(cap)]
+                        assert 0 <= v["max_pp"] <= cap
+                        assert 0 <= v["passed_strict"] <= v["changed"]
+                        assert 0 <= v["outside_guard"] <= v["changed"]
+                        assert last <= v["changed"] and (cap or not v["changed"])
+                        last = v["changed"]
+    for depth, target in [("16", [51, 9, 26]), ("20", [51, 7, 26])]:
+        high = [
+            group["20"]
+            for name in ("october", "november")
+            for group in r["panels"][name]["versions"]["defence"]["reviews"][depth].values()
+        ]
+        fields = ("changed", "passed_strict", "outside_guard")
+        assert [sum(g[k] for g in high) for k in fields] == target
+
+
+def test_public_pairs_and_teaching_thresholds():
+    result = json.loads((ROOT / "docs/results/brilliance-risk.json").read_bytes())
+    final = result["standard"]["defence"]
+    assert final["replay"]["source"] == result["standard"]["recovery"]["rows"]
+    assert final["replay"]["rows"] == final["rows"]
+    totals = [v for group in final["results"].values() for v in group.values()]
+    assert sum(r["games"] for r in totals) == final["replay"]["games"] == 768
+    assert sum(r["decisions"] for r in totals) == final["replay"]["decisions"] == 23364
+    assert sum(r["switches"] for r in totals) == 13
+    assert sum(r["strict"] for r in totals) == 0
+    demo = result["practice"]
+    assert demo["config"]["cases"] == fingerprint(risk_studies.cases())
+    assert demo["replay"]["games"] == 320
+    for key, limit in risk_studies.LIMITS.items():
+        record = demo["results"][key]
+        move = record["first_move"]
+        prices = [
+            risk.Price(p["depth"], p["base_cp"], p["offer_cp"]) for p in move["comparisons"]
+        ]
+        assert [p.depth for p in prices] == [2, 3, 4]
+        assert [p.as_dict() for p in prices] == move["comparisons"]
+        cost = max(p.difference for p in prices)
+        assert math.ceil(cost) == move["required_pp"] == limit
+        assert round(cost, 4) == move["loss_pp"]
+        for branch in record["examples"].values():
+            assert sum(branch["below"].values()) == sum(branch["above"].values()) == 16
+            assert branch["reactions"]["took"] == branch["reactions"]["played_follow"]

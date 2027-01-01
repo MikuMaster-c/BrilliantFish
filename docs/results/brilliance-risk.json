@@ -1,0 +1,3843 @@
+{
+  "protocol": "brilliance-risk-0.2",
+  "teacher": {
+    "name": "Stockfish 19",
+    "sha256": "45bc8e4969147db9c2eb533810637994619bff0eacc81ccfd9854394901bcbd0"
+  },
+  "common": {
+    "model_sha256": "17b26b5792c6355f20850fea234684c8a640643cfc86f4ebc983fbfaab996c84",
+    "ranker_sha256": "441e885d3cf3a3aa6be7ae9cbf253fd615e63bc59cb18d1ff8ec75e0eb19c74e",
+    "calibration_sha256": "6e7d9be4cd50c2a50b79daa95d175507a46400170e3cbaba6d920fb414678fa8",
+    "auxiliary_sha256": "2e76274d5da0d104ad24f5774a1649c7003a4b80c5c55e23652431fb864a821b",
+    "depth": 2,
+    "nodes": 6000,
+    "extra": 24000
+  },
+  "selectors": {
+    "initial": "740cacb4bd86802055892dc026fb255a4a81a8d76b99d0755550c4750acc71e6",
+    "recovery": "172820fd2d79877e9beeb6461c6ec0a9bcbe0c2009fc0937cf32fca0bffccaab",
+    "defence": "78431f13b6110c970cc2bd42b1a897e02ba6d607dca59c5b8cf57154e98bde14"
+  },
+  "panels": {
+    "development": {
+      "panel": {
+        "month": "2026-02",
+        "raw_sha256": "98440846269bec1ee9ed9380f688c83c7a12394c80cf34a5546d6455d6a63f53",
+        "seed": 6173,
+        "sample": {
+          "natural": 2048,
+          "offer_games_screened": 1709,
+          "offer": 1024
+        },
+        "sha256": "aed16f603558493fa082397b17018024974175da56915d4835c5589e864aabae"
+      },
+      "versions": {
+        "initial": {
+          "choices": "843de99211c32d5d97f295d7b65c2c3c66a04f8082fe78a36c28b4ace84dcfa1",
+          "decisions": 3072,
+          "price_checks": 64512,
+          "distinct_switches": 25,
+          "statuses": {
+            "protected": 140,
+            "screened": 2629,
+            "no_offer": 149,
+            "compared": 26,
+            "already_offer": 123,
+            "incomplete": 5
+          },
+          "reviews": {
+            "16": {
+              "natural": {
+                "0": {
+                  "changed": 0,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0,
+                  "worst_teacher_expected_delta": null
+                },
+                "1": {
+                  "changed": 2,
+                  "passed_strict": 0,
+                  "outside_guard": 2,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0.5393167395320688,
+                  "worst_teacher_expected_delta": -0.015000000000000013
+                },
+                "3": {
+                  "changed": 2,
+                  "passed_strict": 0,
+                  "outside_guard": 2,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0.5393167395320688,
+                  "worst_teacher_expected_delta": -0.015000000000000013
+                },
+                "5": {
+                  "changed": 5,
+                  "passed_strict": 0,
+                  "outside_guard": 4,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 4.792538013486791,
+                  "worst_teacher_expected_delta": -0.4595
+                },
+                "10": {
+                  "changed": 6,
+                  "passed_strict": 0,
+                  "outside_guard": 4,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 8.71332470473601,
+                  "worst_teacher_expected_delta": -0.4595
+                },
+                "20": {
+                  "changed": 13,
+                  "passed_strict": 0,
+                  "outside_guard": 7,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 17.60987894053673,
+                  "worst_teacher_expected_delta": -0.4925
+                }
+              },
+              "offer": {
+                "0": {
+                  "changed": 0,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0,
+                  "worst_teacher_expected_delta": null
+                },
+                "1": {
+                  "changed": 0,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0,
+                  "worst_teacher_expected_delta": null
+                },
+                "3": {
+                  "changed": 2,
+                  "passed_strict": 2,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 2.3466171997339202,
+                  "worst_teacher_expected_delta": 0.10349999999999998
+                },
+                "5": {
+                  "changed": 3,
+                  "passed_strict": 2,
+                  "outside_guard": 1,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 4.867489178146798,
+                  "worst_teacher_expected_delta": -0.002
+                },
+                "10": {
+                  "changed": 4,
+                  "passed_strict": 2,
+                  "outside_guard": 1,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 9.43637569189626,
+                  "worst_teacher_expected_delta": -0.002
+                },
+                "20": {
+                  "changed": 12,
+                  "passed_strict": 2,
+                  "outside_guard": 8,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 17.247948602155617,
+                  "worst_teacher_expected_delta": -0.493
+                }
+              }
+            }
+          }
+        }
+      },
+      "base_fingerprint": "8965fbb30fa1d3c192faa5470533948b90a27f2d7692396d501e733348f33138"
+    },
+    "check": {
+      "panel": {
+        "month": "2026-03",
+        "raw_sha256": "c95e00cff232812e8ffb8def8142c839757635bce533d57344667e6e2451cc61",
+        "seed": 6173,
+        "sample": {
+          "natural": 2048,
+          "offer_games_screened": 1711,
+          "offer": 1024
+        },
+        "sha256": "a4c0f826d983f2e9e05277e65c69cfa9df9c64077b97d03def7337504403de6d"
+      },
+      "versions": {
+        "initial": {
+          "choices": "22cfd3562e3ff4a5f2fb04cf49f5e99853f2d370216fb23da6248723b82f802f",
+          "decisions": 3072,
+          "price_checks": 64512,
+          "distinct_switches": 29,
+          "statuses": {
+            "screened": 2596,
+            "protected": 128,
+            "compared": 28,
+            "already_offer": 149,
+            "no_offer": 169,
+            "incomplete": 2
+          },
+          "reviews": {
+            "16": {
+              "natural": {
+                "0": {
+                  "changed": 0,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0,
+                  "worst_teacher_expected_delta": null
+                },
+                "1": {
+                  "changed": 0,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0,
+                  "worst_teacher_expected_delta": null
+                },
+                "3": {
+                  "changed": 3,
+                  "passed_strict": 0,
+                  "outside_guard": 1,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 2.5592632501759454,
+                  "worst_teacher_expected_delta": -0.07699999999999999
+                },
+                "5": {
+                  "changed": 5,
+                  "passed_strict": 1,
+                  "outside_guard": 1,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 4.984201429436098,
+                  "worst_teacher_expected_delta": -0.07699999999999999
+                },
+                "10": {
+                  "changed": 8,
+                  "passed_strict": 2,
+                  "outside_guard": 2,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 9.361967571530293,
+                  "worst_teacher_expected_delta": -0.496
+                },
+                "20": {
+                  "changed": 17,
+                  "passed_strict": 3,
+                  "outside_guard": 8,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 18.77164349177061,
+                  "worst_teacher_expected_delta": -1.0
+                }
+              },
+              "offer": {
+                "0": {
+                  "changed": 0,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0,
+                  "worst_teacher_expected_delta": null
+                },
+                "1": {
+                  "changed": 2,
+                  "passed_strict": 1,
+                  "outside_guard": 1,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0.7870032254727235,
+                  "worst_teacher_expected_delta": 0.0
+                },
+                "3": {
+                  "changed": 2,
+                  "passed_strict": 1,
+                  "outside_guard": 1,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0.7870032254727235,
+                  "worst_teacher_expected_delta": 0.0
+                },
+                "5": {
+                  "changed": 3,
+                  "passed_strict": 1,
+                  "outside_guard": 1,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 4.210136870199449,
+                  "worst_teacher_expected_delta": 0.0
+                },
+                "10": {
+                  "changed": 3,
+                  "passed_strict": 1,
+                  "outside_guard": 1,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 4.210136870199449,
+                  "worst_teacher_expected_delta": 0.0
+                },
+                "20": {
+                  "changed": 11,
+                  "passed_strict": 1,
+                  "outside_guard": 9,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 17.72829821534946,
+                  "worst_teacher_expected_delta": -0.5465
+                }
+              }
+            },
+            "20": {
+              "natural": {
+                "0": {
+                  "changed": 0,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0,
+                  "worst_teacher_expected_delta": null
+                },
+                "1": {
+                  "changed": 0,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0,
+                  "worst_teacher_expected_delta": null
+                },
+                "3": {
+                  "changed": 3,
+                  "passed_strict": 0,
+                  "outside_guard": 1,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 2.5592632501759454,
+                  "worst_teacher_expected_delta": 0.0
+                },
+                "5": {
+                  "changed": 5,
+                  "passed_strict": 2,
+                  "outside_guard": 1,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 4.984201429436098,
+                  "worst_teacher_expected_delta": 0.0
+                },
+                "10": {
+                  "changed": 8,
+                  "passed_strict": 3,
+                  "outside_guard": 2,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 9.361967571530293,
+                  "worst_teacher_expected_delta": -0.489
+                },
+                "20": {
+                  "changed": 17,
+                  "passed_strict": 3,
+                  "outside_guard": 8,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 18.77164349177061,
+                  "worst_teacher_expected_delta": -1.0
+                }
+              },
+              "offer": {
+                "0": {
+                  "changed": 0,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0,
+                  "worst_teacher_expected_delta": null
+                },
+                "1": {
+                  "changed": 2,
+                  "passed_strict": 1,
+                  "outside_guard": 1,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0.7870032254727235,
+                  "worst_teacher_expected_delta": 0.0
+                },
+                "3": {
+                  "changed": 2,
+                  "passed_strict": 1,
+                  "outside_guard": 1,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0.7870032254727235,
+                  "worst_teacher_expected_delta": 0.0
+                },
+                "5": {
+                  "changed": 3,
+                  "passed_strict": 1,
+                  "outside_guard": 1,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 4.210136870199449,
+                  "worst_teacher_expected_delta": 0.0
+                },
+                "10": {
+                  "changed": 3,
+                  "passed_strict": 1,
+                  "outside_guard": 1,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 4.210136870199449,
+                  "worst_teacher_expected_delta": 0.0
+                },
+                "20": {
+                  "changed": 11,
+                  "passed_strict": 1,
+                  "outside_guard": 8,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 17.72829821534946,
+                  "worst_teacher_expected_delta": -0.5455
+                }
+              }
+            }
+          }
+        }
+      },
+      "base_fingerprint": "842aefd4a744a0c2777a2540e7cb3d1e96c83665e6987ced38a1c24659d5eb0c"
+    },
+    "august": {
+      "panel": {
+        "month": "2026-08",
+        "raw_sha256": "c7eec4bdb3690ce617b0e39d086cdd9ffdb7ec0e630f94cf3ec08c590cb8eda0",
+        "seed": 6173,
+        "sample": {
+          "natural": 2048,
+          "offer_games_screened": 1612,
+          "offer": 1024
+        },
+        "sha256": "73a89e1f89df3fd1ddb08ade5b3bfaace8550afab341ae7030dad0bfc5e5d32f"
+      },
+      "versions": {
+        "initial": {
+          "choices": "408059737bb81504556b8bb0e796adf4a925073c69ec53adf78cfc98eb63c31f",
+          "decisions": 3072,
+          "price_checks": 64512,
+          "distinct_switches": 34,
+          "statuses": {
+            "screened": 2613,
+            "protected": 129,
+            "already_offer": 130,
+            "no_offer": 162,
+            "incomplete": 3,
+            "compared": 35
+          },
+          "reviews": {
+            "16": {
+              "natural": {
+                "0": {
+                  "changed": 0,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0,
+                  "worst_teacher_expected_delta": null
+                },
+                "1": {
+                  "changed": 2,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0.9287742052216217,
+                  "worst_teacher_expected_delta": 0.0
+                },
+                "3": {
+                  "changed": 3,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 1.6825252941394595,
+                  "worst_teacher_expected_delta": 0.0
+                },
+                "5": {
+                  "changed": 4,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 4.715023749946766,
+                  "worst_teacher_expected_delta": 0.0
+                },
+                "10": {
+                  "changed": 5,
+                  "passed_strict": 0,
+                  "outside_guard": 1,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 8.19698272169071,
+                  "worst_teacher_expected_delta": -0.13149999999999995
+                },
+                "20": {
+                  "changed": 22,
+                  "passed_strict": 0,
+                  "outside_guard": 16,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 18.61805255620917,
+                  "worst_teacher_expected_delta": -1.0
+                }
+              },
+              "offer": {
+                "0": {
+                  "changed": 0,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0,
+                  "worst_teacher_expected_delta": null
+                },
+                "1": {
+                  "changed": 2,
+                  "passed_strict": 2,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0.510496016950853,
+                  "worst_teacher_expected_delta": 0.034499999999999975
+                },
+                "3": {
+                  "changed": 7,
+                  "passed_strict": 3,
+                  "outside_guard": 2,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 2.790580890073734,
+                  "worst_teacher_expected_delta": -0.7655000000000001
+                },
+                "5": {
+                  "changed": 8,
+                  "passed_strict": 3,
+                  "outside_guard": 3,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 3.368513417296114,
+                  "worst_teacher_expected_delta": -0.7655000000000001
+                },
+                "10": {
+                  "changed": 9,
+                  "passed_strict": 4,
+                  "outside_guard": 3,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 5.82136564403249,
+                  "worst_teacher_expected_delta": -0.7655000000000001
+                },
+                "20": {
+                  "changed": 12,
+                  "passed_strict": 5,
+                  "outside_guard": 5,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 15.220668713308456,
+                  "worst_teacher_expected_delta": -0.995
+                }
+              }
+            },
+            "20": {
+              "natural": {
+                "0": {
+                  "changed": 0,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0,
+                  "worst_teacher_expected_delta": null
+                },
+                "1": {
+                  "changed": 2,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0.9287742052216217,
+                  "worst_teacher_expected_delta": 0.0
+                },
+                "3": {
+                  "changed": 3,
+                  "passed_strict": 1,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 1.6825252941394595,
+                  "worst_teacher_expected_delta": 0.0
+                },
+                "5": {
+                  "changed": 4,
+                  "passed_strict": 1,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 4.715023749946766,
+                  "worst_teacher_expected_delta": 0.0
+                },
+                "10": {
+                  "changed": 5,
+                  "passed_strict": 1,
+                  "outside_guard": 1,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 8.19698272169071,
+                  "worst_teacher_expected_delta": -0.0050000000000000044
+                },
+                "20": {
+                  "changed": 22,
+                  "passed_strict": 1,
+                  "outside_guard": 16,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 18.61805255620917,
+                  "worst_teacher_expected_delta": -1.0
+                }
+              },
+              "offer": {
+                "0": {
+                  "changed": 0,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0,
+                  "worst_teacher_expected_delta": null
+                },
+                "1": {
+                  "changed": 2,
+                  "passed_strict": 2,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0.510496016950853,
+                  "worst_teacher_expected_delta": 0.02300000000000002
+                },
+                "3": {
+                  "changed": 7,
+                  "passed_strict": 3,
+                  "outside_guard": 2,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 2.790580890073734,
+                  "worst_teacher_expected_delta": -0.775
+                },
+                "5": {
+                  "changed": 8,
+                  "passed_strict": 3,
+                  "outside_guard": 3,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 3.368513417296114,
+                  "worst_teacher_expected_delta": -0.775
+                },
+                "10": {
+                  "changed": 9,
+                  "passed_strict": 4,
+                  "outside_guard": 3,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 5.82136564403249,
+                  "worst_teacher_expected_delta": -0.775
+                },
+                "20": {
+                  "changed": 12,
+                  "passed_strict": 5,
+                  "outside_guard": 5,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 15.220668713308456,
+                  "worst_teacher_expected_delta": -0.9995
+                }
+              }
+            }
+          }
+        },
+        "recovery": {
+          "choices": "ecc7735e6976e71384d1fc7f1b1dd81510611266ae39414149370424631ad170",
+          "decisions": 3072,
+          "price_checks": 64512,
+          "distinct_switches": 22,
+          "statuses": {
+            "screened": 2647,
+            "protected": 104,
+            "already_offer": 130,
+            "no_offer": 162,
+            "incomplete": 3,
+            "compared": 26
+          },
+          "reviews": {
+            "16": {
+              "natural": {
+                "0": {
+                  "changed": 0,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0,
+                  "worst_teacher_expected_delta": null
+                },
+                "1": {
+                  "changed": 1,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0.9287742052216217,
+                  "worst_teacher_expected_delta": 0.0
+                },
+                "3": {
+                  "changed": 2,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 1.6825252941394595,
+                  "worst_teacher_expected_delta": 0.0
+                },
+                "5": {
+                  "changed": 3,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 4.715023749946766,
+                  "worst_teacher_expected_delta": 0.0
+                },
+                "10": {
+                  "changed": 3,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 4.715023749946766,
+                  "worst_teacher_expected_delta": 0.0
+                },
+                "20": {
+                  "changed": 12,
+                  "passed_strict": 1,
+                  "outside_guard": 7,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 19.95696690687432,
+                  "worst_teacher_expected_delta": -0.5425000000000001
+                }
+              },
+              "offer": {
+                "0": {
+                  "changed": 0,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0,
+                  "worst_teacher_expected_delta": null
+                },
+                "1": {
+                  "changed": 1,
+                  "passed_strict": 1,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0.17783548835085838,
+                  "worst_teacher_expected_delta": 0.06350000000000006
+                },
+                "3": {
+                  "changed": 5,
+                  "passed_strict": 2,
+                  "outside_guard": 1,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 2.790580890073734,
+                  "worst_teacher_expected_delta": -0.4055
+                },
+                "5": {
+                  "changed": 6,
+                  "passed_strict": 2,
+                  "outside_guard": 2,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 3.368513417296114,
+                  "worst_teacher_expected_delta": -0.4055
+                },
+                "10": {
+                  "changed": 7,
+                  "passed_strict": 3,
+                  "outside_guard": 2,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 5.82136564403249,
+                  "worst_teacher_expected_delta": -0.4055
+                },
+                "20": {
+                  "changed": 10,
+                  "passed_strict": 5,
+                  "outside_guard": 3,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 18.393654847287298,
+                  "worst_teacher_expected_delta": -0.4055
+                }
+              }
+            },
+            "20": {
+              "natural": {
+                "0": {
+                  "changed": 0,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0,
+                  "worst_teacher_expected_delta": null
+                },
+                "1": {
+                  "changed": 1,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0.9287742052216217,
+                  "worst_teacher_expected_delta": 0.0
+                },
+                "3": {
+                  "changed": 2,
+                  "passed_strict": 1,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 1.6825252941394595,
+                  "worst_teacher_expected_delta": 0.0
+                },
+                "5": {
+                  "changed": 3,
+                  "passed_strict": 1,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 4.715023749946766,
+                  "worst_teacher_expected_delta": 0.0
+                },
+                "10": {
+                  "changed": 3,
+                  "passed_strict": 1,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 4.715023749946766,
+                  "worst_teacher_expected_delta": 0.0
+                },
+                "20": {
+                  "changed": 12,
+                  "passed_strict": 2,
+                  "outside_guard": 7,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 19.95696690687432,
+                  "worst_teacher_expected_delta": -0.612
+                }
+              },
+              "offer": {
+                "0": {
+                  "changed": 0,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0,
+                  "worst_teacher_expected_delta": null
+                },
+                "1": {
+                  "changed": 1,
+                  "passed_strict": 1,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0.17783548835085838,
+                  "worst_teacher_expected_delta": 0.05350000000000005
+                },
+                "3": {
+                  "changed": 5,
+                  "passed_strict": 2,
+                  "outside_guard": 1,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 2.790580890073734,
+                  "worst_teacher_expected_delta": -0.42200000000000004
+                },
+                "5": {
+                  "changed": 6,
+                  "passed_strict": 2,
+                  "outside_guard": 2,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 3.368513417296114,
+                  "worst_teacher_expected_delta": -0.42200000000000004
+                },
+                "10": {
+                  "changed": 7,
+                  "passed_strict": 3,
+                  "outside_guard": 2,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 5.82136564403249,
+                  "worst_teacher_expected_delta": -0.42200000000000004
+                },
+                "20": {
+                  "changed": 10,
+                  "passed_strict": 5,
+                  "outside_guard": 3,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 18.393654847287298,
+                  "worst_teacher_expected_delta": -0.42200000000000004
+                }
+              }
+            }
+          }
+        },
+        "defence": {
+          "choices": "6c495e41f78e6a72b730948111bff4209b6391b20e9ba3be0e240f1660f985a5",
+          "decisions": 3072,
+          "price_checks": 64512,
+          "distinct_switches": 20,
+          "statuses": {
+            "screened": 2647,
+            "protected": 104,
+            "already_offer": 130,
+            "no_offer": 162,
+            "incomplete": 5,
+            "compared": 24
+          },
+          "reviews": {
+            "16": {
+              "natural": {
+                "0": {
+                  "changed": 0,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0,
+                  "worst_teacher_expected_delta": null
+                },
+                "1": {
+                  "changed": 1,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0.9287742052216217,
+                  "worst_teacher_expected_delta": 0.0
+                },
+                "3": {
+                  "changed": 2,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 1.6825252941394595,
+                  "worst_teacher_expected_delta": 0.0
+                },
+                "5": {
+                  "changed": 2,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 1.6825252941394595,
+                  "worst_teacher_expected_delta": 0.0
+                },
+                "10": {
+                  "changed": 2,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 1.6825252941394595,
+                  "worst_teacher_expected_delta": 0.0
+                },
+                "20": {
+                  "changed": 11,
+                  "passed_strict": 1,
+                  "outside_guard": 7,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 19.95696690687432,
+                  "worst_teacher_expected_delta": -0.5425000000000001
+                }
+              },
+              "offer": {
+                "0": {
+                  "changed": 0,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0,
+                  "worst_teacher_expected_delta": null
+                },
+                "1": {
+                  "changed": 1,
+                  "passed_strict": 1,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0.17783548835085838,
+                  "worst_teacher_expected_delta": 0.06350000000000006
+                },
+                "3": {
+                  "changed": 5,
+                  "passed_strict": 2,
+                  "outside_guard": 1,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 2.790580890073734,
+                  "worst_teacher_expected_delta": -0.4055
+                },
+                "5": {
+                  "changed": 6,
+                  "passed_strict": 2,
+                  "outside_guard": 2,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 3.368513417296114,
+                  "worst_teacher_expected_delta": -0.4055
+                },
+                "10": {
+                  "changed": 7,
+                  "passed_strict": 3,
+                  "outside_guard": 2,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 5.82136564403249,
+                  "worst_teacher_expected_delta": -0.4055
+                },
+                "20": {
+                  "changed": 9,
+                  "passed_strict": 4,
+                  "outside_guard": 3,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 13.53592411223525,
+                  "worst_teacher_expected_delta": -0.4055
+                }
+              }
+            },
+            "20": {
+              "natural": {
+                "0": {
+                  "changed": 0,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0,
+                  "worst_teacher_expected_delta": null
+                },
+                "1": {
+                  "changed": 1,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0.9287742052216217,
+                  "worst_teacher_expected_delta": 0.0
+                },
+                "3": {
+                  "changed": 2,
+                  "passed_strict": 1,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 1.6825252941394595,
+                  "worst_teacher_expected_delta": 0.0
+                },
+                "5": {
+                  "changed": 2,
+                  "passed_strict": 1,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 1.6825252941394595,
+                  "worst_teacher_expected_delta": 0.0
+                },
+                "10": {
+                  "changed": 2,
+                  "passed_strict": 1,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 1.6825252941394595,
+                  "worst_teacher_expected_delta": 0.0
+                },
+                "20": {
+                  "changed": 11,
+                  "passed_strict": 2,
+                  "outside_guard": 7,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 19.95696690687432,
+                  "worst_teacher_expected_delta": -0.612
+                }
+              },
+              "offer": {
+                "0": {
+                  "changed": 0,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0,
+                  "worst_teacher_expected_delta": null
+                },
+                "1": {
+                  "changed": 1,
+                  "passed_strict": 1,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0.17783548835085838,
+                  "worst_teacher_expected_delta": 0.05350000000000005
+                },
+                "3": {
+                  "changed": 5,
+                  "passed_strict": 2,
+                  "outside_guard": 1,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 2.790580890073734,
+                  "worst_teacher_expected_delta": -0.42200000000000004
+                },
+                "5": {
+                  "changed": 6,
+                  "passed_strict": 2,
+                  "outside_guard": 2,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 3.368513417296114,
+                  "worst_teacher_expected_delta": -0.42200000000000004
+                },
+                "10": {
+                  "changed": 7,
+                  "passed_strict": 3,
+                  "outside_guard": 2,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 5.82136564403249,
+                  "worst_teacher_expected_delta": -0.42200000000000004
+                },
+                "20": {
+                  "changed": 9,
+                  "passed_strict": 4,
+                  "outside_guard": 3,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 13.53592411223525,
+                  "worst_teacher_expected_delta": -0.42200000000000004
+                }
+              }
+            }
+          }
+        }
+      },
+      "base_fingerprint": "8d0c80768b939bc1a4df76dd28148ac6a0583cf7c6a2c0d0adce1879f3c634ee"
+    },
+    "september": {
+      "panel": {
+        "month": "2026-09",
+        "raw_sha256": "1ab89365391bdad0d71cc9f85ba5193470de61f956f7141962ac9d441a975098",
+        "seed": 6173,
+        "sample": {
+          "natural": 2048,
+          "offer_games_screened": 1660,
+          "offer": 1024
+        },
+        "sha256": "f9186514349d1493b5ab5b6c9005a180116e8eabf9315dd01d8829d3e1caaed1"
+      },
+      "versions": {
+        "initial": {
+          "choices": "896063e146779e2a2437b2ef5790c392153269809bc27a30d6a09cdc4c9d37d9",
+          "decisions": 3072,
+          "price_checks": 64512,
+          "distinct_switches": 34,
+          "statuses": {
+            "screened": 2580,
+            "no_offer": 175,
+            "protected": 134,
+            "compared": 37,
+            "already_offer": 141,
+            "incomplete": 5
+          },
+          "reviews": {
+            "16": {
+              "natural": {
+                "0": {
+                  "changed": 0,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0,
+                  "worst_teacher_expected_delta": null
+                },
+                "1": {
+                  "changed": 0,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0,
+                  "worst_teacher_expected_delta": null
+                },
+                "3": {
+                  "changed": 1,
+                  "passed_strict": 0,
+                  "outside_guard": 1,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 2.6371584817229063,
+                  "worst_teacher_expected_delta": 0.0
+                },
+                "5": {
+                  "changed": 2,
+                  "passed_strict": 0,
+                  "outside_guard": 2,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 4.126801945896176,
+                  "worst_teacher_expected_delta": -0.0010000000000000009
+                },
+                "10": {
+                  "changed": 5,
+                  "passed_strict": 0,
+                  "outside_guard": 4,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 9.143680545086106,
+                  "worst_teacher_expected_delta": -0.9935
+                },
+                "20": {
+                  "changed": 15,
+                  "passed_strict": 1,
+                  "outside_guard": 11,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 18.125070764545455,
+                  "worst_teacher_expected_delta": -1.0
+                }
+              },
+              "offer": {
+                "0": {
+                  "changed": 0,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0,
+                  "worst_teacher_expected_delta": null
+                },
+                "1": {
+                  "changed": 1,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0.0582373571001682,
+                  "worst_teacher_expected_delta": 0.0004999999999999449
+                },
+                "3": {
+                  "changed": 3,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 2.1556439802508294,
+                  "worst_teacher_expected_delta": 0.0
+                },
+                "5": {
+                  "changed": 5,
+                  "passed_strict": 0,
+                  "outside_guard": 2,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 4.420893167622921,
+                  "worst_teacher_expected_delta": 0.0
+                },
+                "10": {
+                  "changed": 12,
+                  "passed_strict": 1,
+                  "outside_guard": 6,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 9.361503624486133,
+                  "worst_teacher_expected_delta": -0.999
+                },
+                "20": {
+                  "changed": 19,
+                  "passed_strict": 2,
+                  "outside_guard": 11,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 19.174780622013643,
+                  "worst_teacher_expected_delta": -1.0
+                }
+              }
+            },
+            "20": {
+              "natural": {
+                "0": {
+                  "changed": 0,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0,
+                  "worst_teacher_expected_delta": null
+                },
+                "1": {
+                  "changed": 0,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0,
+                  "worst_teacher_expected_delta": null
+                },
+                "3": {
+                  "changed": 1,
+                  "passed_strict": 0,
+                  "outside_guard": 1,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 2.6371584817229063,
+                  "worst_teacher_expected_delta": 0.0
+                },
+                "5": {
+                  "changed": 2,
+                  "passed_strict": 0,
+                  "outside_guard": 2,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 4.126801945896176,
+                  "worst_teacher_expected_delta": -0.0040000000000000036
+                },
+                "10": {
+                  "changed": 5,
+                  "passed_strict": 0,
+                  "outside_guard": 4,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 9.143680545086106,
+                  "worst_teacher_expected_delta": -0.99
+                },
+                "20": {
+                  "changed": 15,
+                  "passed_strict": 1,
+                  "outside_guard": 11,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 18.125070764545455,
+                  "worst_teacher_expected_delta": -1.0
+                }
+              },
+              "offer": {
+                "0": {
+                  "changed": 0,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0,
+                  "worst_teacher_expected_delta": null
+                },
+                "1": {
+                  "changed": 1,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0.0582373571001682,
+                  "worst_teacher_expected_delta": 0.0004999999999999449
+                },
+                "3": {
+                  "changed": 3,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 2.1556439802508294,
+                  "worst_teacher_expected_delta": 0.0
+                },
+                "5": {
+                  "changed": 5,
+                  "passed_strict": 0,
+                  "outside_guard": 1,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 4.420893167622921,
+                  "worst_teacher_expected_delta": 0.0
+                },
+                "10": {
+                  "changed": 12,
+                  "passed_strict": 0,
+                  "outside_guard": 6,
+                  "gets_mated": 1,
+                  "misses_mate": 0,
+                  "max_pp": 9.361503624486133,
+                  "worst_teacher_expected_delta": -1.0
+                },
+                "20": {
+                  "changed": 19,
+                  "passed_strict": 0,
+                  "outside_guard": 12,
+                  "gets_mated": 1,
+                  "misses_mate": 0,
+                  "max_pp": 19.174780622013643,
+                  "worst_teacher_expected_delta": -1.0
+                }
+              }
+            }
+          }
+        },
+        "recovery": {
+          "choices": "eaee23feec653c7b9f69826be0410c7250c15fd9bf84f17054e53719c81251c7",
+          "decisions": 3072,
+          "price_checks": 64512,
+          "distinct_switches": 20,
+          "statuses": {
+            "screened": 2631,
+            "no_offer": 175,
+            "protected": 101,
+            "compared": 21,
+            "incomplete": 3,
+            "already_offer": 141
+          },
+          "reviews": {
+            "16": {
+              "natural": {
+                "0": {
+                  "changed": 0,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0,
+                  "worst_teacher_expected_delta": null
+                },
+                "1": {
+                  "changed": 0,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0,
+                  "worst_teacher_expected_delta": null
+                },
+                "3": {
+                  "changed": 1,
+                  "passed_strict": 0,
+                  "outside_guard": 1,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 2.6371584817229063,
+                  "worst_teacher_expected_delta": 0.0
+                },
+                "5": {
+                  "changed": 2,
+                  "passed_strict": 0,
+                  "outside_guard": 2,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 4.126801945896176,
+                  "worst_teacher_expected_delta": -0.0010000000000000009
+                },
+                "10": {
+                  "changed": 4,
+                  "passed_strict": 0,
+                  "outside_guard": 3,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 6.921433531493548,
+                  "worst_teacher_expected_delta": -0.385
+                },
+                "20": {
+                  "changed": 6,
+                  "passed_strict": 1,
+                  "outside_guard": 3,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 15.916391041842815,
+                  "worst_teacher_expected_delta": -0.385
+                }
+              },
+              "offer": {
+                "0": {
+                  "changed": 0,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0,
+                  "worst_teacher_expected_delta": null
+                },
+                "1": {
+                  "changed": 0,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0,
+                  "worst_teacher_expected_delta": null
+                },
+                "3": {
+                  "changed": 2,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 2.1556439802508294,
+                  "worst_teacher_expected_delta": 0.0
+                },
+                "5": {
+                  "changed": 4,
+                  "passed_strict": 0,
+                  "outside_guard": 2,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 4.420893167622921,
+                  "worst_teacher_expected_delta": 0.0
+                },
+                "10": {
+                  "changed": 9,
+                  "passed_strict": 1,
+                  "outside_guard": 4,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 9.361503624486133,
+                  "worst_teacher_expected_delta": -0.999
+                },
+                "20": {
+                  "changed": 14,
+                  "passed_strict": 3,
+                  "outside_guard": 7,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 19.796542613198106,
+                  "worst_teacher_expected_delta": -0.999
+                }
+              }
+            },
+            "20": {
+              "natural": {
+                "0": {
+                  "changed": 0,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0,
+                  "worst_teacher_expected_delta": null
+                },
+                "1": {
+                  "changed": 0,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0,
+                  "worst_teacher_expected_delta": null
+                },
+                "3": {
+                  "changed": 1,
+                  "passed_strict": 0,
+                  "outside_guard": 1,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 2.6371584817229063,
+                  "worst_teacher_expected_delta": 0.0
+                },
+                "5": {
+                  "changed": 2,
+                  "passed_strict": 0,
+                  "outside_guard": 2,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 4.126801945896176,
+                  "worst_teacher_expected_delta": -0.0040000000000000036
+                },
+                "10": {
+                  "changed": 4,
+                  "passed_strict": 0,
+                  "outside_guard": 3,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 6.921433531493548,
+                  "worst_teacher_expected_delta": -0.3695
+                },
+                "20": {
+                  "changed": 6,
+                  "passed_strict": 1,
+                  "outside_guard": 3,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 15.916391041842815,
+                  "worst_teacher_expected_delta": -0.3695
+                }
+              },
+              "offer": {
+                "0": {
+                  "changed": 0,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0,
+                  "worst_teacher_expected_delta": null
+                },
+                "1": {
+                  "changed": 0,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0,
+                  "worst_teacher_expected_delta": null
+                },
+                "3": {
+                  "changed": 2,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 2.1556439802508294,
+                  "worst_teacher_expected_delta": 0.0
+                },
+                "5": {
+                  "changed": 4,
+                  "passed_strict": 0,
+                  "outside_guard": 1,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 4.420893167622921,
+                  "worst_teacher_expected_delta": 0.0
+                },
+                "10": {
+                  "changed": 9,
+                  "passed_strict": 0,
+                  "outside_guard": 4,
+                  "gets_mated": 1,
+                  "misses_mate": 0,
+                  "max_pp": 9.361503624486133,
+                  "worst_teacher_expected_delta": -1.0
+                },
+                "20": {
+                  "changed": 14,
+                  "passed_strict": 1,
+                  "outside_guard": 8,
+                  "gets_mated": 1,
+                  "misses_mate": 0,
+                  "max_pp": 19.796542613198106,
+                  "worst_teacher_expected_delta": -1.0
+                }
+              }
+            }
+          }
+        },
+        "defence": {
+          "choices": "a433cb9ae0f629da6b3ce46b42b947555f6150f6db8093bc1e6c72899179751c",
+          "decisions": 3072,
+          "price_checks": 64512,
+          "distinct_switches": 16,
+          "statuses": {
+            "screened": 2631,
+            "no_offer": 175,
+            "protected": 101,
+            "compared": 17,
+            "incomplete": 5,
+            "already_offer": 141,
+            "refuted": 2
+          },
+          "reviews": {
+            "16": {
+              "natural": {
+                "0": {
+                  "changed": 0,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0,
+                  "worst_teacher_expected_delta": null
+                },
+                "1": {
+                  "changed": 0,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0,
+                  "worst_teacher_expected_delta": null
+                },
+                "3": {
+                  "changed": 1,
+                  "passed_strict": 0,
+                  "outside_guard": 1,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 2.6371584817229063,
+                  "worst_teacher_expected_delta": 0.0
+                },
+                "5": {
+                  "changed": 2,
+                  "passed_strict": 0,
+                  "outside_guard": 2,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 4.126801945896176,
+                  "worst_teacher_expected_delta": -0.0010000000000000009
+                },
+                "10": {
+                  "changed": 4,
+                  "passed_strict": 0,
+                  "outside_guard": 3,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 6.921433531493548,
+                  "worst_teacher_expected_delta": -0.385
+                },
+                "20": {
+                  "changed": 6,
+                  "passed_strict": 1,
+                  "outside_guard": 3,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 15.916391041842815,
+                  "worst_teacher_expected_delta": -0.385
+                }
+              },
+              "offer": {
+                "0": {
+                  "changed": 0,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0,
+                  "worst_teacher_expected_delta": null
+                },
+                "1": {
+                  "changed": 0,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0,
+                  "worst_teacher_expected_delta": null
+                },
+                "3": {
+                  "changed": 1,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 2.0346244085058274,
+                  "worst_teacher_expected_delta": 0.45499999999999996
+                },
+                "5": {
+                  "changed": 3,
+                  "passed_strict": 0,
+                  "outside_guard": 2,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 4.420893167622921,
+                  "worst_teacher_expected_delta": 0.0
+                },
+                "10": {
+                  "changed": 6,
+                  "passed_strict": 0,
+                  "outside_guard": 3,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 8.407642648571283,
+                  "worst_teacher_expected_delta": -0.00649999999999995
+                },
+                "20": {
+                  "changed": 10,
+                  "passed_strict": 2,
+                  "outside_guard": 5,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 17.62246659566393,
+                  "worst_teacher_expected_delta": -0.3165
+                }
+              }
+            },
+            "20": {
+              "natural": {
+                "0": {
+                  "changed": 0,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0,
+                  "worst_teacher_expected_delta": null
+                },
+                "1": {
+                  "changed": 0,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0,
+                  "worst_teacher_expected_delta": null
+                },
+                "3": {
+                  "changed": 1,
+                  "passed_strict": 0,
+                  "outside_guard": 1,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 2.6371584817229063,
+                  "worst_teacher_expected_delta": 0.0
+                },
+                "5": {
+                  "changed": 2,
+                  "passed_strict": 0,
+                  "outside_guard": 2,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 4.126801945896176,
+                  "worst_teacher_expected_delta": -0.0040000000000000036
+                },
+                "10": {
+                  "changed": 4,
+                  "passed_strict": 0,
+                  "outside_guard": 3,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 6.921433531493548,
+                  "worst_teacher_expected_delta": -0.3695
+                },
+                "20": {
+                  "changed": 6,
+                  "passed_strict": 1,
+                  "outside_guard": 3,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 15.916391041842815,
+                  "worst_teacher_expected_delta": -0.3695
+                }
+              },
+              "offer": {
+                "0": {
+                  "changed": 0,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0,
+                  "worst_teacher_expected_delta": null
+                },
+                "1": {
+                  "changed": 0,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0,
+                  "worst_teacher_expected_delta": null
+                },
+                "3": {
+                  "changed": 1,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 2.0346244085058274,
+                  "worst_teacher_expected_delta": 0.47050000000000003
+                },
+                "5": {
+                  "changed": 3,
+                  "passed_strict": 0,
+                  "outside_guard": 1,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 4.420893167622921,
+                  "worst_teacher_expected_delta": 0.0
+                },
+                "10": {
+                  "changed": 6,
+                  "passed_strict": 0,
+                  "outside_guard": 2,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 8.407642648571283,
+                  "worst_teacher_expected_delta": 0.0
+                },
+                "20": {
+                  "changed": 10,
+                  "passed_strict": 1,
+                  "outside_guard": 5,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 17.62246659566393,
+                  "worst_teacher_expected_delta": -0.04150000000000009
+                }
+              }
+            }
+          }
+        }
+      },
+      "base_fingerprint": "4495f2f115c9421002811ba40f7f5d085e09b2a4b8545dae4c01e64e99be838c"
+    },
+    "october": {
+      "panel": {
+        "month": "2026-10",
+        "raw_sha256": "d58c5b686f7cf0a495ffd9398bbaffd44ead8e9a39c6bafa93401d0ba20cdee6",
+        "seed": 6173,
+        "sample": {
+          "natural": 2048,
+          "offer_games_screened": 1654,
+          "offer": 1024
+        },
+        "sha256": "a768df47b2f16814701b49e78b512867103ff2fab9b5c43151a77e48ed0b4c58"
+      },
+      "versions": {
+        "recovery": {
+          "choices": "25cbb0b047895cdfb658fe99f4002ee97cc8f7393cf482654f996092871412a1",
+          "decisions": 3072,
+          "price_checks": 64512,
+          "distinct_switches": 31,
+          "statuses": {
+            "screened": 2653,
+            "no_offer": 161,
+            "incomplete": 6,
+            "protected": 102,
+            "compared": 31,
+            "already_offer": 119
+          },
+          "reviews": {
+            "16": {
+              "natural": {
+                "0": {
+                  "changed": 0,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0,
+                  "worst_teacher_expected_delta": null
+                },
+                "1": {
+                  "changed": 0,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0,
+                  "worst_teacher_expected_delta": null
+                },
+                "3": {
+                  "changed": 1,
+                  "passed_strict": 0,
+                  "outside_guard": 1,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 2.6541641119269954,
+                  "worst_teacher_expected_delta": -0.07000000000000006
+                },
+                "5": {
+                  "changed": 2,
+                  "passed_strict": 0,
+                  "outside_guard": 2,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 4.619222133924573,
+                  "worst_teacher_expected_delta": -0.38549999999999995
+                },
+                "10": {
+                  "changed": 5,
+                  "passed_strict": 1,
+                  "outside_guard": 3,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 8.181468991442898,
+                  "worst_teacher_expected_delta": -0.38549999999999995
+                },
+                "20": {
+                  "changed": 12,
+                  "passed_strict": 2,
+                  "outside_guard": 7,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 19.382043147698077,
+                  "worst_teacher_expected_delta": -0.754
+                }
+              },
+              "offer": {
+                "0": {
+                  "changed": 0,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0,
+                  "worst_teacher_expected_delta": null
+                },
+                "1": {
+                  "changed": 0,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0,
+                  "worst_teacher_expected_delta": null
+                },
+                "3": {
+                  "changed": 1,
+                  "passed_strict": 0,
+                  "outside_guard": 1,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 1.868522245468533,
+                  "worst_teacher_expected_delta": 0.0355
+                },
+                "5": {
+                  "changed": 5,
+                  "passed_strict": 0,
+                  "outside_guard": 2,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 3.652390484818703,
+                  "worst_teacher_expected_delta": -0.2825000000000001
+                },
+                "10": {
+                  "changed": 9,
+                  "passed_strict": 1,
+                  "outside_guard": 4,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 7.83520349257234,
+                  "worst_teacher_expected_delta": -0.8235
+                },
+                "20": {
+                  "changed": 19,
+                  "passed_strict": 3,
+                  "outside_guard": 9,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 18.115122603724764,
+                  "worst_teacher_expected_delta": -0.8235
+                }
+              }
+            },
+            "20": {
+              "natural": {
+                "0": {
+                  "changed": 0,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0,
+                  "worst_teacher_expected_delta": null
+                },
+                "1": {
+                  "changed": 0,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0,
+                  "worst_teacher_expected_delta": null
+                },
+                "3": {
+                  "changed": 1,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 2.6541641119269954,
+                  "worst_teacher_expected_delta": 0.0
+                },
+                "5": {
+                  "changed": 2,
+                  "passed_strict": 0,
+                  "outside_guard": 1,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 4.619222133924573,
+                  "worst_teacher_expected_delta": -0.32499999999999996
+                },
+                "10": {
+                  "changed": 5,
+                  "passed_strict": 0,
+                  "outside_guard": 3,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 8.181468991442898,
+                  "worst_teacher_expected_delta": -0.32499999999999996
+                },
+                "20": {
+                  "changed": 12,
+                  "passed_strict": 1,
+                  "outside_guard": 7,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 19.382043147698077,
+                  "worst_teacher_expected_delta": -0.917
+                }
+              },
+              "offer": {
+                "0": {
+                  "changed": 0,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0,
+                  "worst_teacher_expected_delta": null
+                },
+                "1": {
+                  "changed": 0,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0,
+                  "worst_teacher_expected_delta": null
+                },
+                "3": {
+                  "changed": 1,
+                  "passed_strict": 0,
+                  "outside_guard": 1,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 1.868522245468533,
+                  "worst_teacher_expected_delta": 0.119
+                },
+                "5": {
+                  "changed": 5,
+                  "passed_strict": 0,
+                  "outside_guard": 2,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 3.652390484818703,
+                  "worst_teacher_expected_delta": -0.4625
+                },
+                "10": {
+                  "changed": 9,
+                  "passed_strict": 1,
+                  "outside_guard": 4,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 7.83520349257234,
+                  "worst_teacher_expected_delta": -0.7400000000000001
+                },
+                "20": {
+                  "changed": 19,
+                  "passed_strict": 2,
+                  "outside_guard": 9,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 18.115122603724764,
+                  "worst_teacher_expected_delta": -0.7400000000000001
+                }
+              }
+            }
+          }
+        },
+        "defence": {
+          "choices": "9600c6aa2f6be1eaddc8d82f4fc703a1297d5c97a9055f2c37710ef3808c2332",
+          "decisions": 3072,
+          "price_checks": 64512,
+          "distinct_switches": 30,
+          "statuses": {
+            "screened": 2653,
+            "no_offer": 161,
+            "incomplete": 6,
+            "protected": 102,
+            "compared": 30,
+            "already_offer": 119,
+            "refuted": 1
+          },
+          "reviews": {
+            "16": {
+              "natural": {
+                "0": {
+                  "changed": 0,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0,
+                  "worst_teacher_expected_delta": null
+                },
+                "1": {
+                  "changed": 0,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0,
+                  "worst_teacher_expected_delta": null
+                },
+                "3": {
+                  "changed": 1,
+                  "passed_strict": 0,
+                  "outside_guard": 1,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 2.6541641119269954,
+                  "worst_teacher_expected_delta": -0.07000000000000006
+                },
+                "5": {
+                  "changed": 2,
+                  "passed_strict": 0,
+                  "outside_guard": 2,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 4.619222133924573,
+                  "worst_teacher_expected_delta": -0.38549999999999995
+                },
+                "10": {
+                  "changed": 5,
+                  "passed_strict": 1,
+                  "outside_guard": 3,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 8.181468991442898,
+                  "worst_teacher_expected_delta": -0.38549999999999995
+                },
+                "20": {
+                  "changed": 11,
+                  "passed_strict": 2,
+                  "outside_guard": 6,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 19.382043147698077,
+                  "worst_teacher_expected_delta": -0.754
+                }
+              },
+              "offer": {
+                "0": {
+                  "changed": 0,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0,
+                  "worst_teacher_expected_delta": null
+                },
+                "1": {
+                  "changed": 0,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0,
+                  "worst_teacher_expected_delta": null
+                },
+                "3": {
+                  "changed": 1,
+                  "passed_strict": 0,
+                  "outside_guard": 1,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 1.868522245468533,
+                  "worst_teacher_expected_delta": 0.0355
+                },
+                "5": {
+                  "changed": 5,
+                  "passed_strict": 0,
+                  "outside_guard": 2,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 3.652390484818703,
+                  "worst_teacher_expected_delta": -0.2825000000000001
+                },
+                "10": {
+                  "changed": 9,
+                  "passed_strict": 1,
+                  "outside_guard": 4,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 7.83520349257234,
+                  "worst_teacher_expected_delta": -0.8235
+                },
+                "20": {
+                  "changed": 19,
+                  "passed_strict": 3,
+                  "outside_guard": 9,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 18.115122603724764,
+                  "worst_teacher_expected_delta": -0.8235
+                }
+              }
+            },
+            "20": {
+              "natural": {
+                "0": {
+                  "changed": 0,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0,
+                  "worst_teacher_expected_delta": null
+                },
+                "1": {
+                  "changed": 0,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0,
+                  "worst_teacher_expected_delta": null
+                },
+                "3": {
+                  "changed": 1,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 2.6541641119269954,
+                  "worst_teacher_expected_delta": 0.0
+                },
+                "5": {
+                  "changed": 2,
+                  "passed_strict": 0,
+                  "outside_guard": 1,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 4.619222133924573,
+                  "worst_teacher_expected_delta": -0.32499999999999996
+                },
+                "10": {
+                  "changed": 5,
+                  "passed_strict": 0,
+                  "outside_guard": 3,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 8.181468991442898,
+                  "worst_teacher_expected_delta": -0.32499999999999996
+                },
+                "20": {
+                  "changed": 11,
+                  "passed_strict": 1,
+                  "outside_guard": 6,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 19.382043147698077,
+                  "worst_teacher_expected_delta": -0.917
+                }
+              },
+              "offer": {
+                "0": {
+                  "changed": 0,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0,
+                  "worst_teacher_expected_delta": null
+                },
+                "1": {
+                  "changed": 0,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0,
+                  "worst_teacher_expected_delta": null
+                },
+                "3": {
+                  "changed": 1,
+                  "passed_strict": 0,
+                  "outside_guard": 1,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 1.868522245468533,
+                  "worst_teacher_expected_delta": 0.119
+                },
+                "5": {
+                  "changed": 5,
+                  "passed_strict": 0,
+                  "outside_guard": 2,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 3.652390484818703,
+                  "worst_teacher_expected_delta": -0.4625
+                },
+                "10": {
+                  "changed": 9,
+                  "passed_strict": 1,
+                  "outside_guard": 4,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 7.83520349257234,
+                  "worst_teacher_expected_delta": -0.7400000000000001
+                },
+                "20": {
+                  "changed": 19,
+                  "passed_strict": 2,
+                  "outside_guard": 9,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 18.115122603724764,
+                  "worst_teacher_expected_delta": -0.7400000000000001
+                }
+              }
+            }
+          }
+        }
+      },
+      "base_fingerprint": "2a34d8653d6b3db090525f5bc1165ab8f81db5756edbad46e44866871c3b715e"
+    },
+    "november": {
+      "panel": {
+        "month": "2026-11",
+        "raw_sha256": "297ec59d57abc9ada7b3e3244ad484f3e48e0c6c691b9d1c2c0f42c8144c029e",
+        "seed": 6173,
+        "sample": {
+          "natural": 2048,
+          "offer_games_screened": 1717,
+          "offer": 1024
+        },
+        "sha256": "d07d3aa4f2edea89ed6c72817e50f2f183911a3f2e4a8fd447962b0f846fb8e9"
+      },
+      "versions": {
+        "recovery": {
+          "choices": "cfd5e64ebced31922018f2a54b6f2794f4939f17130d9d158cdaf48846222a39",
+          "decisions": 3072,
+          "price_checks": 64512,
+          "distinct_switches": 21,
+          "statuses": {
+            "screened": 2635,
+            "no_offer": 150,
+            "protected": 106,
+            "already_offer": 152,
+            "compared": 23,
+            "incomplete": 6
+          },
+          "reviews": {
+            "16": {
+              "natural": {
+                "0": {
+                  "changed": 0,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0,
+                  "worst_teacher_expected_delta": null
+                },
+                "1": {
+                  "changed": 1,
+                  "passed_strict": 0,
+                  "outside_guard": 1,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0.7976496727150675,
+                  "worst_teacher_expected_delta": -0.9
+                },
+                "3": {
+                  "changed": 3,
+                  "passed_strict": 1,
+                  "outside_guard": 2,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 2.267766786967485,
+                  "worst_teacher_expected_delta": -0.9
+                },
+                "5": {
+                  "changed": 4,
+                  "passed_strict": 1,
+                  "outside_guard": 2,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 3.9906029144523814,
+                  "worst_teacher_expected_delta": -0.9
+                },
+                "10": {
+                  "changed": 5,
+                  "passed_strict": 1,
+                  "outside_guard": 3,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 7.639820068137169,
+                  "worst_teacher_expected_delta": -0.9
+                },
+                "20": {
+                  "changed": 9,
+                  "passed_strict": 1,
+                  "outside_guard": 6,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 15.382319375908345,
+                  "worst_teacher_expected_delta": -0.9
+                }
+              },
+              "offer": {
+                "0": {
+                  "changed": 0,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0,
+                  "worst_teacher_expected_delta": null
+                },
+                "1": {
+                  "changed": 1,
+                  "passed_strict": 0,
+                  "outside_guard": 1,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0.0,
+                  "worst_teacher_expected_delta": -0.0024999999999999467
+                },
+                "3": {
+                  "changed": 3,
+                  "passed_strict": 1,
+                  "outside_guard": 2,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 1.9946435911342206,
+                  "worst_teacher_expected_delta": -0.0024999999999999467
+                },
+                "5": {
+                  "changed": 5,
+                  "passed_strict": 1,
+                  "outside_guard": 3,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 3.287355775373797,
+                  "worst_teacher_expected_delta": -0.0024999999999999467
+                },
+                "10": {
+                  "changed": 7,
+                  "passed_strict": 2,
+                  "outside_guard": 4,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 9.04222122096592,
+                  "worst_teacher_expected_delta": -0.498
+                },
+                "20": {
+                  "changed": 12,
+                  "passed_strict": 3,
+                  "outside_guard": 5,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 14.146680777542954,
+                  "worst_teacher_expected_delta": -0.498
+                }
+              }
+            },
+            "20": {
+              "natural": {
+                "0": {
+                  "changed": 0,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0,
+                  "worst_teacher_expected_delta": null
+                },
+                "1": {
+                  "changed": 1,
+                  "passed_strict": 0,
+                  "outside_guard": 1,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0.7976496727150675,
+                  "worst_teacher_expected_delta": -0.842
+                },
+                "3": {
+                  "changed": 3,
+                  "passed_strict": 1,
+                  "outside_guard": 2,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 2.267766786967485,
+                  "worst_teacher_expected_delta": -0.842
+                },
+                "5": {
+                  "changed": 4,
+                  "passed_strict": 1,
+                  "outside_guard": 2,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 3.9906029144523814,
+                  "worst_teacher_expected_delta": -0.842
+                },
+                "10": {
+                  "changed": 5,
+                  "passed_strict": 1,
+                  "outside_guard": 3,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 7.639820068137169,
+                  "worst_teacher_expected_delta": -0.842
+                },
+                "20": {
+                  "changed": 9,
+                  "passed_strict": 1,
+                  "outside_guard": 6,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 15.382319375908345,
+                  "worst_teacher_expected_delta": -0.842
+                }
+              },
+              "offer": {
+                "0": {
+                  "changed": 0,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0,
+                  "worst_teacher_expected_delta": null
+                },
+                "1": {
+                  "changed": 1,
+                  "passed_strict": 0,
+                  "outside_guard": 1,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0.0,
+                  "worst_teacher_expected_delta": -0.0024999999999999467
+                },
+                "3": {
+                  "changed": 3,
+                  "passed_strict": 1,
+                  "outside_guard": 2,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 1.9946435911342206,
+                  "worst_teacher_expected_delta": -0.0024999999999999467
+                },
+                "5": {
+                  "changed": 5,
+                  "passed_strict": 1,
+                  "outside_guard": 3,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 3.287355775373797,
+                  "worst_teacher_expected_delta": -0.0024999999999999467
+                },
+                "10": {
+                  "changed": 7,
+                  "passed_strict": 2,
+                  "outside_guard": 4,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 9.04222122096592,
+                  "worst_teacher_expected_delta": -0.49850000000000005
+                },
+                "20": {
+                  "changed": 12,
+                  "passed_strict": 3,
+                  "outside_guard": 5,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 14.146680777542954,
+                  "worst_teacher_expected_delta": -0.49850000000000005
+                }
+              }
+            }
+          }
+        },
+        "defence": {
+          "choices": "97faba6943be5b718f21a1ff75ea103f74196e326a4fb6055d81b07d2fc1df7a",
+          "decisions": 3072,
+          "price_checks": 64512,
+          "distinct_switches": 21,
+          "statuses": {
+            "screened": 2635,
+            "no_offer": 150,
+            "protected": 106,
+            "already_offer": 152,
+            "compared": 23,
+            "incomplete": 6
+          },
+          "reviews": {
+            "16": {
+              "natural": {
+                "0": {
+                  "changed": 0,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0,
+                  "worst_teacher_expected_delta": null
+                },
+                "1": {
+                  "changed": 1,
+                  "passed_strict": 0,
+                  "outside_guard": 1,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0.7976496727150675,
+                  "worst_teacher_expected_delta": -0.9
+                },
+                "3": {
+                  "changed": 3,
+                  "passed_strict": 1,
+                  "outside_guard": 2,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 2.267766786967485,
+                  "worst_teacher_expected_delta": -0.9
+                },
+                "5": {
+                  "changed": 4,
+                  "passed_strict": 1,
+                  "outside_guard": 2,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 3.9906029144523814,
+                  "worst_teacher_expected_delta": -0.9
+                },
+                "10": {
+                  "changed": 5,
+                  "passed_strict": 1,
+                  "outside_guard": 3,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 7.639820068137169,
+                  "worst_teacher_expected_delta": -0.9
+                },
+                "20": {
+                  "changed": 9,
+                  "passed_strict": 1,
+                  "outside_guard": 6,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 15.382319375908345,
+                  "worst_teacher_expected_delta": -0.9
+                }
+              },
+              "offer": {
+                "0": {
+                  "changed": 0,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0,
+                  "worst_teacher_expected_delta": null
+                },
+                "1": {
+                  "changed": 1,
+                  "passed_strict": 0,
+                  "outside_guard": 1,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0.0,
+                  "worst_teacher_expected_delta": -0.0024999999999999467
+                },
+                "3": {
+                  "changed": 3,
+                  "passed_strict": 1,
+                  "outside_guard": 2,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 1.9946435911342206,
+                  "worst_teacher_expected_delta": -0.0024999999999999467
+                },
+                "5": {
+                  "changed": 5,
+                  "passed_strict": 1,
+                  "outside_guard": 3,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 3.287355775373797,
+                  "worst_teacher_expected_delta": -0.0024999999999999467
+                },
+                "10": {
+                  "changed": 7,
+                  "passed_strict": 2,
+                  "outside_guard": 4,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 9.04222122096592,
+                  "worst_teacher_expected_delta": -0.498
+                },
+                "20": {
+                  "changed": 12,
+                  "passed_strict": 3,
+                  "outside_guard": 5,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 14.146680777542954,
+                  "worst_teacher_expected_delta": -0.498
+                }
+              }
+            },
+            "20": {
+              "natural": {
+                "0": {
+                  "changed": 0,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0,
+                  "worst_teacher_expected_delta": null
+                },
+                "1": {
+                  "changed": 1,
+                  "passed_strict": 0,
+                  "outside_guard": 1,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0.7976496727150675,
+                  "worst_teacher_expected_delta": -0.842
+                },
+                "3": {
+                  "changed": 3,
+                  "passed_strict": 1,
+                  "outside_guard": 2,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 2.267766786967485,
+                  "worst_teacher_expected_delta": -0.842
+                },
+                "5": {
+                  "changed": 4,
+                  "passed_strict": 1,
+                  "outside_guard": 2,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 3.9906029144523814,
+                  "worst_teacher_expected_delta": -0.842
+                },
+                "10": {
+                  "changed": 5,
+                  "passed_strict": 1,
+                  "outside_guard": 3,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 7.639820068137169,
+                  "worst_teacher_expected_delta": -0.842
+                },
+                "20": {
+                  "changed": 9,
+                  "passed_strict": 1,
+                  "outside_guard": 6,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 15.382319375908345,
+                  "worst_teacher_expected_delta": -0.842
+                }
+              },
+              "offer": {
+                "0": {
+                  "changed": 0,
+                  "passed_strict": 0,
+                  "outside_guard": 0,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0,
+                  "worst_teacher_expected_delta": null
+                },
+                "1": {
+                  "changed": 1,
+                  "passed_strict": 0,
+                  "outside_guard": 1,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 0.0,
+                  "worst_teacher_expected_delta": -0.0024999999999999467
+                },
+                "3": {
+                  "changed": 3,
+                  "passed_strict": 1,
+                  "outside_guard": 2,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 1.9946435911342206,
+                  "worst_teacher_expected_delta": -0.0024999999999999467
+                },
+                "5": {
+                  "changed": 5,
+                  "passed_strict": 1,
+                  "outside_guard": 3,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 3.287355775373797,
+                  "worst_teacher_expected_delta": -0.0024999999999999467
+                },
+                "10": {
+                  "changed": 7,
+                  "passed_strict": 2,
+                  "outside_guard": 4,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 9.04222122096592,
+                  "worst_teacher_expected_delta": -0.49850000000000005
+                },
+                "20": {
+                  "changed": 12,
+                  "passed_strict": 3,
+                  "outside_guard": 5,
+                  "gets_mated": 0,
+                  "misses_mate": 0,
+                  "max_pp": 14.146680777542954,
+                  "worst_teacher_expected_delta": -0.49850000000000005
+                }
+              }
+            }
+          }
+        }
+      },
+      "base_fingerprint": "dd9efa5991f0cc316f042972c212e04db36b04e95f338c3ce42bd1ee84a2d7ba"
+    }
+  },
+  "standard": {
+    "initial": {
+      "config": {
+        "programs": {
+          "brilliantfish.practice": "4fbb2e560456cf03cc32c6ca0f049dc0e3459a23df0c5221c4190e16654fc008",
+          "brilliantfish.risk": "740cacb4bd86802055892dc026fb255a4a81a8d76b99d0755550c4750acc71e6",
+          "brilliantfish.certified": "e5204761f43f9d3107e75c92f7133e6ad27864a52b62f0bc3678936f7a37597d",
+          "brilliantfish.player": "b09f828fe20aa21f4683d18487a51116afad3a526acc73798c0700753b5ddc51",
+          "brilliantfish.arena": "1c28f1b9233e7d777b548d8a15cc992eab934b8491824d00844a3551fdb1c88c"
+        },
+        "weights": "17b26b5792c6355f20850fea234684c8a640643cfc86f4ebc983fbfaab996c84",
+        "ranker": "441e885d3cf3a3aa6be7ae9cbf253fd615e63bc59cb18d1ff8ec75e0eb19c74e",
+        "opponent": "ba14208b2992d85502f5fb501934abf6aaaeb355e9f3fdf90e326911f562524f",
+        "seed_range": [
+          14101,
+          14132
+        ],
+        "levels": [
+          0,
+          3,
+          20
+        ],
+        "ratings": [
+          500,
+          1500
+        ],
+        "base": "control",
+        "max_plies": 200,
+        "start": "standard",
+        "depth": 2,
+        "base_nodes": 6000,
+        "extra_nodes": 24000
+      },
+      "rows": "cbb7e8d831a66bb24ca93b27f4c45162eb48a405cd9fd46eb677b49657be65fe",
+      "distinct_switches": 15,
+      "judge": "Stockfish 19",
+      "engine_sha256": "45bc8e4969147db9c2eb533810637994619bff0eacc81ccfd9854394901bcbd0",
+      "depth": 16,
+      "results": {
+        "500": {
+          "0": {
+            "games": 64,
+            "decisions": 1279,
+            "changed": 0,
+            "win": 64,
+            "switches": 0,
+            "strict": 0,
+            "won_with_strict": 0
+          },
+          "3": {
+            "games": 64,
+            "decisions": 1279,
+            "changed": 0,
+            "win": 64,
+            "switches": 0,
+            "strict": 0,
+            "won_with_strict": 0
+          },
+          "20": {
+            "games": 64,
+            "decisions": 1282,
+            "changed": 1,
+            "win": 64,
+            "switches": 1,
+            "strict": 0,
+            "won_with_strict": 0,
+            "outside_guard": 1
+          }
+        },
+        "1500": {
+          "0": {
+            "games": 64,
+            "decisions": 2846,
+            "changed": 0,
+            "win": 47,
+            "switches": 0,
+            "strict": 0,
+            "won_with_strict": 0,
+            "draw": 6,
+            "loss": 10,
+            "unresolved": 1
+          },
+          "3": {
+            "games": 64,
+            "decisions": 2846,
+            "changed": 0,
+            "win": 47,
+            "switches": 0,
+            "strict": 0,
+            "won_with_strict": 0,
+            "draw": 6,
+            "loss": 10,
+            "unresolved": 1
+          },
+          "20": {
+            "games": 64,
+            "decisions": 2827,
+            "changed": 12,
+            "win": 49,
+            "switches": 14,
+            "strict": 0,
+            "won_with_strict": 0,
+            "outside_guard": 14,
+            "loss": 9,
+            "draw": 5,
+            "unresolved": 1
+          }
+        }
+      }
+    },
+    "recovery": {
+      "config": {
+        "programs": {
+          "brilliantfish.practice": "4fbb2e560456cf03cc32c6ca0f049dc0e3459a23df0c5221c4190e16654fc008",
+          "brilliantfish.risk": "172820fd2d79877e9beeb6461c6ec0a9bcbe0c2009fc0937cf32fca0bffccaab",
+          "brilliantfish.certified": "e5204761f43f9d3107e75c92f7133e6ad27864a52b62f0bc3678936f7a37597d",
+          "brilliantfish.player": "b09f828fe20aa21f4683d18487a51116afad3a526acc73798c0700753b5ddc51",
+          "brilliantfish.arena": "1c28f1b9233e7d777b548d8a15cc992eab934b8491824d00844a3551fdb1c88c"
+        },
+        "weights": "17b26b5792c6355f20850fea234684c8a640643cfc86f4ebc983fbfaab996c84",
+        "ranker": "441e885d3cf3a3aa6be7ae9cbf253fd615e63bc59cb18d1ff8ec75e0eb19c74e",
+        "opponent": "ba14208b2992d85502f5fb501934abf6aaaeb355e9f3fdf90e326911f562524f",
+        "seed_range": [
+          16101,
+          16164
+        ],
+        "levels": [
+          0,
+          3,
+          20
+        ],
+        "ratings": [
+          500,
+          1500
+        ],
+        "base": "control",
+        "max_plies": 200,
+        "start": "standard",
+        "depth": 2,
+        "base_nodes": 6000,
+        "extra_nodes": 24000
+      },
+      "rows": "ccaba85a8139b9bd259344c599086f51960c1140b7272f851f445397b0f99026",
+      "distinct_switches": 13,
+      "judge": "Stockfish 19",
+      "engine_sha256": "45bc8e4969147db9c2eb533810637994619bff0eacc81ccfd9854394901bcbd0",
+      "depth": 16,
+      "results": {
+        "500": {
+          "0": {
+            "games": 128,
+            "decisions": 2475,
+            "changed": 0,
+            "win": 128,
+            "switches": 0,
+            "strict": 0,
+            "won_with_strict": 0
+          },
+          "3": {
+            "games": 128,
+            "decisions": 2475,
+            "changed": 0,
+            "win": 128,
+            "switches": 0,
+            "strict": 0,
+            "won_with_strict": 0
+          },
+          "20": {
+            "games": 128,
+            "decisions": 2497,
+            "changed": 2,
+            "win": 128,
+            "switches": 2,
+            "strict": 0,
+            "won_with_strict": 0,
+            "outside_guard": 2
+          }
+        },
+        "1500": {
+          "0": {
+            "games": 128,
+            "decisions": 5290,
+            "changed": 0,
+            "win": 94,
+            "switches": 0,
+            "strict": 0,
+            "won_with_strict": 0,
+            "draw": 6,
+            "loss": 26,
+            "unresolved": 2
+          },
+          "3": {
+            "games": 128,
+            "decisions": 5331,
+            "changed": 2,
+            "win": 95,
+            "switches": 2,
+            "strict": 0,
+            "won_with_strict": 0,
+            "draw": 6,
+            "loss": 25,
+            "unresolved": 2,
+            "outside_guard": 2
+          },
+          "20": {
+            "games": 128,
+            "decisions": 5330,
+            "changed": 9,
+            "win": 96,
+            "switches": 11,
+            "strict": 0,
+            "won_with_strict": 0,
+            "draw": 6,
+            "loss": 24,
+            "unresolved": 2,
+            "outside_guard": 8
+          }
+        }
+      },
+      "changed_game_outcomes": {
+        "500": {
+          "0": {},
+          "3": {},
+          "20": {
+            "win_to_win": 2
+          }
+        },
+        "1500": {
+          "0": {},
+          "3": {
+            "win_to_win": 1,
+            "loss_to_win": 1
+          },
+          "20": {
+            "win_to_win": 7,
+            "loss_to_win": 2
+          }
+        }
+      }
+    },
+    "defence": {
+      "config": {
+        "programs": {
+          "brilliantfish.practice": "4fbb2e560456cf03cc32c6ca0f049dc0e3459a23df0c5221c4190e16654fc008",
+          "brilliantfish.risk": "78431f13b6110c970cc2bd42b1a897e02ba6d607dca59c5b8cf57154e98bde14",
+          "brilliantfish.certified": "e5204761f43f9d3107e75c92f7133e6ad27864a52b62f0bc3678936f7a37597d",
+          "brilliantfish.player": "b09f828fe20aa21f4683d18487a51116afad3a526acc73798c0700753b5ddc51",
+          "brilliantfish.arena": "1c28f1b9233e7d777b548d8a15cc992eab934b8491824d00844a3551fdb1c88c"
+        },
+        "weights": "17b26b5792c6355f20850fea234684c8a640643cfc86f4ebc983fbfaab996c84",
+        "ranker": "441e885d3cf3a3aa6be7ae9cbf253fd615e63bc59cb18d1ff8ec75e0eb19c74e",
+        "opponent": "ba14208b2992d85502f5fb501934abf6aaaeb355e9f3fdf90e326911f562524f",
+        "seed_range": [
+          16101,
+          16164
+        ],
+        "levels": [
+          0,
+          3,
+          20
+        ],
+        "ratings": [
+          500,
+          1500
+        ],
+        "base": "control",
+        "max_plies": 200,
+        "start": "standard",
+        "depth": 2,
+        "base_nodes": 6000,
+        "extra_nodes": 24000
+      },
+      "rows": "d920532a45bfe604e3dba1a5509a153e5d5d539469b3c703266b052bb4b47157",
+      "distinct_switches": 12,
+      "judge": "Stockfish 19",
+      "engine_sha256": "45bc8e4969147db9c2eb533810637994619bff0eacc81ccfd9854394901bcbd0",
+      "depth": 16,
+      "results": {
+        "500": {
+          "0": {
+            "games": 128,
+            "decisions": 2475,
+            "changed": 0,
+            "win": 128,
+            "switches": 0,
+            "strict": 0,
+            "won_with_strict": 0
+          },
+          "3": {
+            "games": 128,
+            "decisions": 2475,
+            "changed": 0,
+            "win": 128,
+            "switches": 0,
+            "strict": 0,
+            "won_with_strict": 0
+          },
+          "20": {
+            "games": 128,
+            "decisions": 2497,
+            "changed": 2,
+            "win": 128,
+            "switches": 2,
+            "strict": 0,
+            "won_with_strict": 0,
+            "outside_guard": 2
+          }
+        },
+        "1500": {
+          "0": {
+            "games": 128,
+            "decisions": 5290,
+            "changed": 0,
+            "win": 94,
+            "switches": 0,
+            "strict": 0,
+            "won_with_strict": 0,
+            "draw": 6,
+            "loss": 26,
+            "unresolved": 2
+          },
+          "3": {
+            "games": 128,
+            "decisions": 5314,
+            "changed": 1,
+            "win": 94,
+            "switches": 1,
+            "strict": 0,
+            "won_with_strict": 0,
+            "draw": 6,
+            "loss": 26,
+            "unresolved": 2,
+            "outside_guard": 1
+          },
+          "20": {
+            "games": 128,
+            "decisions": 5313,
+            "changed": 8,
+            "win": 95,
+            "switches": 10,
+            "strict": 0,
+            "won_with_strict": 0,
+            "draw": 6,
+            "loss": 25,
+            "unresolved": 2,
+            "outside_guard": 7
+          }
+        }
+      },
+      "changed_game_outcomes": {
+        "500": {
+          "0": {},
+          "3": {},
+          "20": {
+            "win_to_win": 2
+          }
+        },
+        "1500": {
+          "0": {},
+          "3": {
+            "win_to_win": 1
+          },
+          "20": {
+            "win_to_win": 7,
+            "loss_to_win": 1
+          }
+        }
+      },
+      "replay": {
+        "suite": "confirmation",
+        "source": "ccaba85a8139b9bd259344c599086f51960c1140b7272f851f445397b0f99026",
+        "rows": "d920532a45bfe604e3dba1a5509a153e5d5d539469b3c703266b052bb4b47157",
+        "games": 768,
+        "rematches": 2,
+        "decisions": 23364,
+        "checked_prefix": 23356
+      }
+    }
+  },
+  "practice": {
+    "config": {
+      "programs": {
+        "brilliantfish.practice": "4fbb2e560456cf03cc32c6ca0f049dc0e3459a23df0c5221c4190e16654fc008",
+        "brilliantfish.risk": "78431f13b6110c970cc2bd42b1a897e02ba6d607dca59c5b8cf57154e98bde14",
+        "brilliantfish.certified": "e5204761f43f9d3107e75c92f7133e6ad27864a52b62f0bc3678936f7a37597d",
+        "brilliantfish.player": "b09f828fe20aa21f4683d18487a51116afad3a526acc73798c0700753b5ddc51",
+        "brilliantfish.arena": "1c28f1b9233e7d777b548d8a15cc992eab934b8491824d00844a3551fdb1c88c"
+      },
+      "weights": "17b26b5792c6355f20850fea234684c8a640643cfc86f4ebc983fbfaab996c84",
+      "ranker": "441e885d3cf3a3aa6be7ae9cbf253fd615e63bc59cb18d1ff8ec75e0eb19c74e",
+      "opponent": "ba14208b2992d85502f5fb501934abf6aaaeb355e9f3fdf90e326911f562524f",
+      "seed_range": [
+        17101,
+        17116
+      ],
+      "levels": {
+        "queen": [
+          1,
+          2
+        ],
+        "knight": [
+          2,
+          3
+        ],
+        "bishop": [
+          7,
+          8
+        ],
+        "forkBlack": [
+          15,
+          16
+        ],
+        "forkWhite": [
+          19,
+          20
+        ]
+      },
+      "ratings": [
+        500,
+        1500
+      ],
+      "base": "control",
+      "max_plies": 200,
+      "start": "practice",
+      "depth": 2,
+      "base_nodes": 6000,
+      "extra_nodes": 24000,
+      "cases": "873ef2273706a1587c6d4ae3dea624747709fa66dce69a9d28bb1eaa7495d3e1"
+    },
+    "rows": "b41ea1511ee6ba3e090cdab268db5f4d18ee7cb5896d471d495ab1680d2c3e1c",
+    "judge": "Stockfish 19",
+    "engine_sha256": "45bc8e4969147db9c2eb533810637994619bff0eacc81ccfd9854394901bcbd0",
+    "results": {
+      "queen": {
+        "examples": {
+          "500": {
+            "pairs": 16,
+            "below": {
+              "win": 16
+            },
+            "above": {
+              "win": 16
+            },
+            "outcomes": {
+              "win_to_win": 16
+            },
+            "reactions": {
+              "took": 7,
+              "played_follow": 7
+            }
+          },
+          "1500": {
+            "pairs": 16,
+            "below": {
+              "draw": 2,
+              "win": 9,
+              "loss": 5
+            },
+            "above": {
+              "win": 13,
+              "loss": 1,
+              "draw": 2
+            },
+            "outcomes": {
+              "draw_to_win": 2,
+              "win_to_win": 8,
+              "loss_to_win": 3,
+              "win_to_loss": 1,
+              "loss_to_draw": 2
+            },
+            "reactions": {
+              "took": 6,
+              "played_follow": 6
+            }
+          }
+        },
+        "first_move": {
+          "base_san": "O-O",
+          "offer_san": "Nxe4",
+          "required_pp": 2,
+          "loss_pp": 1.4005,
+          "acceptance": "Bxd8",
+          "follow": "Nxg3",
+          "comparisons": [
+            {
+              "depth": 2,
+              "base_cp": 13,
+              "offer_cp": -3,
+              "base_win_pct": 51.677,
+              "offer_win_pct": 50.2765,
+              "loss_pp": 1.4005
+            },
+            {
+              "depth": 3,
+              "base_cp": -100,
+              "offer_cp": 107,
+              "base_win_pct": 40.055,
+              "offer_win_pct": 57.7868,
+              "loss_pp": 0.0
+            },
+            {
+              "depth": 4,
+              "base_cp": -226,
+              "offer_cp": 36,
+              "base_win_pct": 33.113,
+              "offer_win_pct": 53.6552,
+              "loss_pp": 0.0
+            }
+          ]
+        },
+        "audits": {
+          "16": {
+            "strict": "sound_offer",
+            "relative_veto": null,
+            "difference": 0.999,
+            "old_line": -541,
+            "new_line": 255
+          },
+          "20": {
+            "strict": "sound_offer",
+            "relative_veto": null,
+            "difference": 0.9985,
+            "old_line": -602,
+            "new_line": 243
+          }
+        }
+      },
+      "knight": {
+        "examples": {
+          "500": {
+            "pairs": 16,
+            "below": {
+              "win": 16
+            },
+            "above": {
+              "win": 16
+            },
+            "outcomes": {
+              "win_to_win": 16
+            },
+            "reactions": {
+              "took": 5,
+              "played_follow": 5
+            }
+          },
+          "1500": {
+            "pairs": 16,
+            "below": {
+              "win": 14,
+              "loss": 1,
+              "draw": 1
+            },
+            "above": {
+              "win": 14,
+              "loss": 2
+            },
+            "outcomes": {
+              "win_to_win": 13,
+              "loss_to_loss": 1,
+              "win_to_loss": 1,
+              "draw_to_win": 1
+            },
+            "reactions": {
+              "took": 12,
+              "played_follow": 12
+            }
+          }
+        },
+        "first_move": {
+          "base_san": "Bd4",
+          "offer_san": "Nxd5",
+          "required_pp": 3,
+          "loss_pp": 2.1778,
+          "acceptance": "Bxd8",
+          "follow": "Ne3+",
+          "comparisons": [
+            {
+              "depth": 2,
+              "base_cp": 32,
+              "offer_cp": 7,
+              "base_win_pct": 53.3301,
+              "offer_win_pct": 51.1523,
+              "loss_pp": 2.1778
+            },
+            {
+              "depth": 3,
+              "base_cp": 50,
+              "offer_cp": 44,
+              "base_win_pct": 53.0146,
+              "offer_win_pct": 52.4914,
+              "loss_pp": 0.5231
+            },
+            {
+              "depth": 4,
+              "base_cp": -14,
+              "offer_cp": 10,
+              "base_win_pct": 49.2271,
+              "offer_win_pct": 51.36,
+              "loss_pp": 0.0
+            }
+          ]
+        },
+        "audits": {
+          "16": {
+            "strict": "sound_offer",
+            "relative_veto": null,
+            "difference": 0.639,
+            "old_line": -826,
+            "new_line": 78
+          },
+          "20": {
+            "strict": "sound_offer",
+            "relative_veto": null,
+            "difference": 0.7515,
+            "old_line": -792,
+            "new_line": 100
+          }
+        }
+      },
+      "bishop": {
+        "examples": {
+          "500": {
+            "pairs": 16,
+            "below": {
+              "win": 16
+            },
+            "above": {
+              "win": 16
+            },
+            "outcomes": {
+              "win_to_win": 16
+            },
+            "reactions": {
+              "took": 14,
+              "played_follow": 14
+            }
+          },
+          "1500": {
+            "pairs": 16,
+            "below": {
+              "win": 15,
+              "loss": 1
+            },
+            "above": {
+              "win": 15,
+              "loss": 1
+            },
+            "outcomes": {
+              "win_to_win": 14,
+              "loss_to_win": 1,
+              "win_to_loss": 1
+            },
+            "reactions": {
+              "took": 14,
+              "played_follow": 14
+            }
+          }
+        },
+        "first_move": {
+          "base_san": "f3",
+          "offer_san": "Bxf7+",
+          "required_pp": 8,
+          "loss_pp": 7.9751,
+          "acceptance": "Kxf7",
+          "follow": "Qf3+",
+          "comparisons": [
+            {
+              "depth": 2,
+              "base_cp": 9,
+              "offer_cp": -84,
+              "base_win_pct": 51.3273,
+              "offer_win_pct": 43.3521,
+              "loss_pp": 7.9751
+            },
+            {
+              "depth": 3,
+              "base_cp": 35,
+              "offer_cp": 70,
+              "base_win_pct": 51.7018,
+              "offer_win_pct": 54.7343,
+              "loss_pp": 0.0
+            },
+            {
+              "depth": 4,
+              "base_cp": 9,
+              "offer_cp": -43,
+              "base_win_pct": 51.2712,
+              "offer_win_pct": 46.6711,
+              "loss_pp": 4.6002
+            }
+          ]
+        },
+        "audits": {
+          "16": {
+            "strict": "cp_loss",
+            "relative_veto": "cp_loss",
+            "difference": -0.06799999999999995,
+            "old_line": 55,
+            "new_line": -3
+          },
+          "20": {
+            "strict": "cp_loss",
+            "relative_veto": null,
+            "difference": -0.006000000000000005,
+            "old_line": 9,
+            "new_line": 0
+          }
+        }
+      },
+      "forkBlack": {
+        "examples": {
+          "500": {
+            "pairs": 16,
+            "below": {
+              "win": 16
+            },
+            "above": {
+              "win": 16
+            },
+            "outcomes": {
+              "win_to_win": 16
+            },
+            "reactions": {
+              "took": 8,
+              "played_follow": 8
+            }
+          },
+          "1500": {
+            "pairs": 16,
+            "below": {
+              "loss": 8,
+              "win": 6,
+              "draw": 2
+            },
+            "above": {
+              "win": 13,
+              "loss": 3
+            },
+            "outcomes": {
+              "loss_to_win": 6,
+              "win_to_win": 6,
+              "loss_to_loss": 2,
+              "draw_to_win": 1,
+              "draw_to_loss": 1
+            },
+            "reactions": {
+              "took": 12,
+              "played_follow": 12
+            }
+          }
+        },
+        "first_move": {
+          "base_san": "d6",
+          "offer_san": "Nxe4",
+          "required_pp": 16,
+          "loss_pp": 15.9132,
+          "acceptance": "Nxe4",
+          "follow": "d5",
+          "comparisons": [
+            {
+              "depth": 2,
+              "base_cp": -39,
+              "offer_cp": -266,
+              "base_win_pct": 47.1397,
+              "offer_win_pct": 31.2265,
+              "loss_pp": 15.9132
+            },
+            {
+              "depth": 3,
+              "base_cp": -19,
+              "offer_cp": -234,
+              "base_win_pct": 46.9127,
+              "offer_win_pct": 31.0135,
+              "loss_pp": 15.8992
+            },
+            {
+              "depth": 4,
+              "base_cp": -70,
+              "offer_cp": -18,
+              "base_win_pct": 44.3494,
+              "offer_win_pct": 48.8722,
+              "loss_pp": 0.0
+            }
+          ]
+        },
+        "audits": {
+          "16": {
+            "strict": "sound_offer",
+            "relative_veto": null,
+            "difference": 0.4155,
+            "old_line": -138,
+            "new_line": 10
+          },
+          "20": {
+            "strict": "sound_offer",
+            "relative_veto": null,
+            "difference": 0.4315,
+            "old_line": -143,
+            "new_line": 11
+          }
+        }
+      },
+      "forkWhite": {
+        "examples": {
+          "500": {
+            "pairs": 16,
+            "below": {
+              "win": 16
+            },
+            "above": {
+              "win": 16
+            },
+            "outcomes": {
+              "win_to_win": 16
+            },
+            "reactions": {
+              "took": 10,
+              "played_follow": 10
+            }
+          },
+          "1500": {
+            "pairs": 16,
+            "below": {
+              "draw": 2,
+              "win": 10,
+              "loss": 4
+            },
+            "above": {
+              "loss": 2,
+              "win": 13,
+              "draw": 1
+            },
+            "outcomes": {
+              "draw_to_loss": 1,
+              "win_to_win": 8,
+              "win_to_draw": 1,
+              "loss_to_win": 4,
+              "draw_to_win": 1,
+              "win_to_loss": 1
+            },
+            "reactions": {
+              "took": 11,
+              "played_follow": 11
+            }
+          }
+        },
+        "first_move": {
+          "base_san": "g4",
+          "offer_san": "Nxe5",
+          "required_pp": 20,
+          "loss_pp": 19.2077,
+          "acceptance": "Nxe5",
+          "follow": "d4",
+          "comparisons": [
+            {
+              "depth": 2,
+              "base_cp": 6,
+              "offer_cp": -236,
+              "base_win_pct": 51.0647,
+              "offer_win_pct": 32.8416,
+              "loss_pp": 18.2231
+            },
+            {
+              "depth": 3,
+              "base_cp": 38,
+              "offer_cp": -204,
+              "base_win_pct": 51.9656,
+              "offer_win_pct": 32.7579,
+              "loss_pp": 19.2077
+            },
+            {
+              "depth": 4,
+              "base_cp": -15,
+              "offer_cp": 12,
+              "base_win_pct": 49.1383,
+              "offer_win_pct": 51.5376,
+              "loss_pp": 0.0
+            }
+          ]
+        },
+        "audits": {
+          "16": {
+            "strict": "sound_offer",
+            "relative_veto": null,
+            "difference": 0.34950000000000003,
+            "old_line": -99,
+            "new_line": 66
+          },
+          "20": {
+            "strict": "sound_offer",
+            "relative_veto": null,
+            "difference": 0.22999999999999998,
+            "old_line": -76,
+            "new_line": 63
+          }
+        }
+      }
+    },
+    "replay": {
+      "suite": "studies",
+      "source": "51eda4fc3dbc4021be758727e0e043c642ce381ee870687d1e3fc437023d1169",
+      "rows": "b41ea1511ee6ba3e090cdab268db5f4d18ee7cb5896d471d495ab1680d2c3e1c",
+      "games": 320,
+      "rematches": 1,
+      "decisions": 8372,
+      "checked_prefix": 8334
+    }
+  }
+}

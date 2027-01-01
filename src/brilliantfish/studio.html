@@ -1203,11 +1203,11 @@
         才会考虑。找不到合适的弃子就照常走。
       </p>
       <p>
-        每手分别搜索两层、三层和四层，三次估算都在上限内才会尝试。已找到的杀棋、开局表安排和避免重复的走法优先。
+        分别搜索两层、三层和四层，三次估算都要过关。对手的将军、吃子与升变再多查一层。杀棋、开局表和避免重复的走法优先。
       </p>
       <p class="desc">
-        胜率用 Lichess
-        实战估算，和棋不计胜。单手估算可能出错，风险会累积。主动弃子不保证获得平台的双叹号。
+        胜率用 Lichess 实战估算，和棋不计胜。即使设为
+        1，漏算也可能丢掉胜局。风险会累积，重视胜负时建议选 0。主动弃子不保证获得平台的双叹号。
       </p>
     </dialog>
     <dialog id="analysis">
@@ -1530,6 +1530,7 @@
           if (game.decision?.reason.startsWith("book_")) note = "这手按开局表走，不受上限影响。";
           else if (n !== (last?.budget_pp ?? 0)) note = "新设置从引擎下一手生效。";
           else if (n && last?.status === "incomplete") note = "未算完，保留原着。";
+          else if (n && last?.status === "refuted") note = "多算一层发现危险，保留原着。";
           else if (n && ["screened", "no_offer"].includes(last?.status))
             note = "上一手没有找到合适的弃子。";
           else if (n && last?.status === "already_offer") note = "原着本身已有弃子机会。";

@@ -4,5 +4,6 @@ recursive-include experiments *.py
 recursive-include tests *.py
 recursive-include docs/research *.md
 exclude docs/research/chesscom-brilliant.md
+include docs/results/brilliance-risk.json
 include docs/results/cpu-results.json docs/results/win-calibration.json docs/results/win-auxiliary.json
 global-exclude *.py[cod] *.pgn *.pt *.safetensors *.zst

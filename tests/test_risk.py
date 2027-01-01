@@ -193,3 +193,45 @@ def test_high_cap_can_afford_a_delayed_fork_without_disabling_the_price():
     assert info["acceptance"] == "Nxe4" and info["follow"] == "d5"
     assert info["comparisons"][0]["offer_cp"] < -150
     assert info["comparisons"][-1]["offer_cp"] > info["comparisons"][-1]["base_cp"]
+
+
+def test_refusal_capture_can_refute_an_apparent_mate_trap():
+    # A selected CC0 test diagram. Taking the bishop allows mate in one.
+    # Black can decline with Rxe1 instead, which the four-ply search missed.
+    pos = Position("3rr1k1/pp3ppp/8/2p5/5BqP/P4bP1/2P2P2/RN2RQK1 w - - 3 21")
+    base = choose(pos, nodes=6000)
+    assert base.move == "b1c3"
+    trap = "f4d6"
+    after = pos.play(trap)
+    assert after.play("d8d6").san("e1e8") == "Rxe8#"
+    # Mimic the learned ordering without loading weights or an external engine.
+    student = Mock()
+    student.predict.return_value = ({trap: 1.0}, (0, 0, 1), {trap: 1.0})
+    choice, report = risk.apply_risk(pos, base, 20, model=student)
+    assert choice.move == base.move
+    assert report["status"] == "refuted"
+    scan = _Search(24000, None, None)
+    assert not risk._survives_forcing_replies(scan, pos, trap)
+    assert scan.nodes > 0
+    full, _ = risk._line(_Search(24000, None, None), pos, trap, 5)
+    assert full < -120
+    assert risk._survives_forcing_replies(scan, pos, base.move)
+
+
+def test_survival_search_is_a_veto_not_a_price():
+    # Check that every forcing reply receives the same mover-relative null window.
+    pos = Position(BLACK)
+    candidate = "f6d5"
+    after = pos.play(candidate)
+    expected = {
+        after.play(m).moves
+        for m in after.legal
+        if after.capture_square(m) or len(m) == 5 or after.play(m).in_check
+    }
+    scan = Mock()
+    scan.visit.return_value = (-120, ())
+    assert risk._survives_forcing_replies(scan, pos, candidate)
+    assert {call.args[0].moves for call in scan.visit.call_args_list} == expected
+    assert all(call.args[1:] == (3, 2, -121, -120) for call in scan.visit.call_args_list)
+    scan.visit.return_value = (-121, ())
+    assert not risk._survives_forcing_replies(scan, pos, candidate)
