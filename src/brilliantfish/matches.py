@@ -12,6 +12,7 @@ from .certified import make_player
 from .fetch import digest, write_json
 from .judge import VERSION, review
 from .player import choose
+from .risk import apply_risk, validate_risk
 from .rules import Position
 from .tactics import offers
 from .teacher import Stockfish
@@ -51,10 +52,12 @@ def play_match(
     max_plies: int = 200,
     proof_order: str | None = None,
     ranker: Path | None = None,
+    brilliance_risk: int = 0,
     progress: Callable[[int, int], None] | None = None,
 ) -> dict:
     """Keep the schedule fixed. Never credit opponent setup failures as wins."""
     _check_path(output)
+    validate_risk(brilliance_risk)
     if not 1 <= n_openings <= len(arena.OPENINGS):
         raise ValueError("invalid opening count")
     if not (1 <= depth <= 128 and nodes >= 1):
@@ -67,28 +70,49 @@ def play_match(
         raise ValueError("weights changed while loading")
     reasons, selected_depths = Counter(), Counter()
     rank_digest = digest(ranker) if ranker else None
+    # A positive cap compares risk-off and risk-on under the same underlying
+    # policy. Keep each player's continuation state isolated across games.
     extension = make_player(proof_order, ranker, weights)
+    baseline = make_player(proof_order, ranker, weights) if brilliance_risk else None
+    risk_status = Counter()
+    risk_nodes = 0
     if ranker and rank_digest != digest(ranker):
         raise ValueError("ranker changed while loading")
     proof_spent = 0
 
     def selector(variant: str):
+        player = extension if variant == "style" else baseline
+
         def evaluate(pos: Position) -> str:
-            nonlocal proof_spent
-            if variant == "style" and extension:
-                trial = extension.decide(pos, model=net, depth=depth, nodes=nodes)
+            nonlocal proof_spent, risk_nodes
+            if player:
+                trial = player.decide(pos, model=net, depth=depth, nodes=nodes)
                 proof_spent += trial.spent
                 choice = trial.selected
             else:
                 choice = choose(
-                    pos, model=net, depth=depth, nodes=nodes, style=variant == "style"
+                    pos,
+                    model=net,
+                    depth=depth,
+                    nodes=nodes,
+                    style=variant == "style" and not brilliance_risk,
                 )
+            if brilliance_risk and variant == "style":
+                choice, report = apply_risk(
+                    pos,
+                    choice,
+                    brilliance_risk,
+                    model=net,
+                    ranker=player.ranker if player else None,
+                )
+                risk_status[report["status"]] += 1
+                risk_nodes += report["nodes"]
             reasons[variant, choice.reason] += 1
             selected_depths[variant, choice.depth] += 1
             return choice.move
 
-        if extension and variant == "style":
-            evaluate.reset = extension.reset
+        if player:
+            evaluate.reset = player.reset
         return evaluate
 
     variants = {v: selector(v) for v in ("control", "style")}
@@ -146,6 +170,12 @@ def play_match(
         },
         "outcomes": arena.summarize(rows),
     }
+    if brilliance_risk:
+        report["risk"] = {
+            "budget_pp": brilliance_risk,
+            "extra_nodes": risk_nodes,
+            "status": dict(risk_status),
+        }
     write_json(output.with_suffix(".summary.json"), report)
     return report
 

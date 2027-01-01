@@ -56,6 +56,7 @@ def test_gui_pipe() -> None:
             assert receive().startswith("id name BrilliantFish")
             assert receive().startswith("id author ")
             assert receive() == "option name Style type check default false"
+            assert receive() == "option name BrillianceRisk type spin default 0 min 0 max 20"
             assert receive() == "uciok"
             assert receive() == "readyok"
 

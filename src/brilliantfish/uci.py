@@ -12,6 +12,7 @@ from time import perf_counter
 
 from .certified import ProofPlayer
 from .player import MATE, MATE_THRESHOLD, Predictor, choose
+from .risk import MAX_RISK, apply_risk, validate_risk
 from .rules import Position
 
 _MAX_LINE = 32_768
@@ -85,8 +86,21 @@ def _score(cp: int) -> str:
     return f"mate {moves if cp > 0 else -moves}"
 
 
+def _risk_info(details: dict) -> str:
+    text = f"info string BrillianceRisk {details['budget_pp']}pp {details['status']}"
+    if "offer_move" in details:
+        text += (
+            f" base {details['base_move']} {details['base_win_pct']:.2f}%"
+            f" offer {details['offer_move']} {details['offer_win_pct']:.2f}%"
+            f" estimated_loss {details['loss_pp']:.4f}pp"
+            f" needs {details['required_pp']}pp"
+        )
+    return text
+
+
 class _Engine:
-    def __init__(self, style: bool, depth: int, nodes: int):
+    def __init__(self, style: bool, depth: int, nodes: int, brilliance_risk: int = 0):
+        self.brilliance_risk = validate_risk(brilliance_risk)
         self.model: Predictor | None = None
         self.proof: ProofPlayer | None = None
         self.style = style
@@ -129,8 +143,9 @@ class _Engine:
             self._worker.join()
             self._worker = None
 
-    def _search(self, pos: Position, style: bool, limits: _Limits) -> None:
+    def _search(self, pos: Position, style: bool, limits: _Limits, risk: int) -> None:
         start = perf_counter()
+        extra_info = ()
         try:
             budget = dict(
                 model=self.model,
@@ -145,6 +160,25 @@ class _Engine:
                 result, probes = trial.selected, trial.spent
             else:
                 result = choose(pos, **budget, style=style)
+            if risk:
+                deadline = (
+                    None if limits.movetime_ms is None else start + limits.movetime_ms / 1000
+                )
+                try:
+                    result, details = apply_risk(
+                        pos,
+                        result,
+                        risk,
+                        model=self.model,
+                        ranker=self.proof.ranker if self.proof else None,
+                        nodes=max(0, limits.nodes - probes - result.nodes),
+                        deadline=deadline,
+                        stop=self._stop,
+                    )
+                    extra_info = (_risk_info(details),)
+                except Exception:
+                    # An optional probe may never replace a completed search by a random move.
+                    extra_info = ("info string BrillianceRisk unavailable, kept original",)
             move = result.move
             elapsed = int(1000 * (perf_counter() - start))
             info = (
@@ -159,11 +193,11 @@ class _Engine:
             info = f"info string search failed ({type(exc).__name__}), using fallback"
         if limits.infinite:
             # Report the bounded analysis now, but only release the move on stop.
-            self._send(info, search=True)
+            self._send(info, *extra_info, search=True)
             self._stop.wait()
             self._send(f"bestmove {move}", search=True)
         else:
-            self._send(info, f"bestmove {move}", search=True)
+            self._send(info, *extra_info, f"bestmove {move}", search=True)
 
     def reject(self, name: str, message: str) -> None:
         if name in ("position", "go"):
@@ -181,6 +215,7 @@ class _Engine:
                 "id name BrilliantFish",
                 "id author BrilliantFish contributors",
                 f"option name Style type check default {str(self.style).lower()}",
+                f"option name BrillianceRisk type spin default {self.brilliance_risk} min 0 max {MAX_RISK}",
                 "uciok",
             )
         elif name == "isready":
@@ -192,6 +227,19 @@ class _Engine:
                     self.style = option[3] == "true"
                 else:
                     self._send("info string Style expects true or false")
+            elif option[:2] == ["name", "brilliancerisk"]:
+                try:
+                    if (
+                        len(option) != 4
+                        or option[2] != "value"
+                        or not (option[3].isascii() and option[3].isdecimal())
+                    ):
+                        raise ValueError
+                    self.brilliance_risk = validate_risk(int(option[3]))
+                except ValueError:
+                    self._send(
+                        f"info string BrillianceRisk expects an integer from 0 to {MAX_RISK}"
+                    )
         elif name in ("ucinewgame", "position"):
             self.finish(discard=True)
             try:
@@ -214,7 +262,8 @@ class _Engine:
             self._infinite = limits.infinite
             self._stop.clear()
             self._worker = threading.Thread(
-                target=self._search, args=(self.position, self.style, limits)
+                target=self._search,
+                args=(self.position, self.style, limits, self.brilliance_risk),
             )
             self._worker.start()
         elif name == "stop":
@@ -228,9 +277,10 @@ def serve(
     depth: int = 3,
     nodes: int = 20_000,
     proof: ProofPlayer | None = None,
+    brilliance_risk: int = 0,
 ) -> None:
     """Serve UCI commands on stdin/stdout. Only an explicit model needs PyTorch."""
-    engine = _Engine(style, depth, nodes)
+    engine = _Engine(style, depth, nodes, brilliance_risk)
     engine.proof = proof
     previous_threads = None
     try:

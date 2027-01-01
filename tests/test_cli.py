@@ -75,7 +75,10 @@ def test_play_cli(monkeypatch):
         == 0
     )
     assert calls == [
-        ((Path("net"), Path("rank")), {"book_path": None, "port": 8542, "open_browser": False})
+        (
+            (Path("net"), Path("rank")),
+            {"book_path": None, "port": 8542, "open_browser": False, "brilliance_risk": 0},
+        )
     ]
 
 

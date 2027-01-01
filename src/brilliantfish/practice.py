@@ -20,6 +20,7 @@ from .conversion import protect
 from .player import Predictor, choose
 from .ranking import Ranker
 from .repertoire import Repertoire
+from .risk import apply_risk, validate_risk
 from .rules import Position
 
 _LOOPBACK = "127.0.0.1"
@@ -57,10 +58,24 @@ def _reason(pos: Position) -> str:
 
 
 def _turn(
-    data: object, model: Predictor | None, proof: ProofPlayer, book: Repertoire | None = None
+    data: object,
+    model: Predictor | None,
+    proof: ProofPlayer,
+    book: Repertoire | None = None,
+    *,
+    default_risk: int = 0,
 ) -> dict:
-    if not isinstance(data, dict) or data.keys() != {"moves", "human", "mode", "play"}:
-        raise _BadTurn("Expected moves, human, mode and play.")
+    if not isinstance(data, dict) or data.keys() - {"brilliance_risk"} != {
+        "moves",
+        "human",
+        "mode",
+        "play",
+    }:
+        raise _BadTurn("Expected moves, human, mode, play and optional brilliance_risk.")
+    try:
+        risk_limit = validate_risk(data.get("brilliance_risk", default_risk))
+    except ValueError as exc:
+        raise _BadTurn(str(exc)) from exc
     moves, human, mode, play = data["moves"], data["human"], data["mode"], data["play"]
     if mode == "opening" and book is None:
         raise _BadTurn("An opening repertoire is required.")
@@ -107,6 +122,11 @@ def _turn(
                 entry = book.lookup(pos, choice)
         else:
             choice = choose(pos, model=model, style=False, depth=2, nodes=6000)
+        detail = None
+        if entry is None and risk_limit:
+            choice, detail = apply_risk(
+                pos, choice, risk_limit, model=model, ranker=proof.ranker
+            )
         played = entry.move if entry else choice.move
         san.append(pos.san(played))
         pos = pos.play(played)
@@ -116,6 +136,8 @@ def _turn(
             depth=0 if entry else choice.depth,
             nodes=choice.nodes + probes,
         )
+        if detail:
+            decision["risk"] = detail
 
     result = pos.outcome()
     if result:
@@ -146,6 +168,7 @@ class _Server(HTTPServer):
     model: Predictor | None
     proof: ProofPlayer
     book: Repertoire | None
+    default_risk: int
     page: bytes
     tabs: OrderedDict[str, ProofPlayer]
 
@@ -225,6 +248,11 @@ class _Handler(BaseHTTPRequestHandler):
                     model=self.server.model is not None,
                     learned=self.server.proof.method == "learned",
                     **({"opening": True} if self.server.book else {}),
+                    **(
+                        {"brilliance_risk": self.server.default_risk}
+                        if self.server.default_risk
+                        else {}
+                    ),
                 )
             )
         else:
@@ -280,7 +308,13 @@ class _Handler(BaseHTTPRequestHandler):
             if len(h.get_all("X-Practice-Tab", [])) > 1:
                 raise _BadTurn("Duplicate practice tab.")
             proof = self.server.player(h.get("X-Practice-Tab"))
-            result = _turn(data, self.server.model, proof, self.server.book)
+            result = _turn(
+                data,
+                self.server.model,
+                proof,
+                self.server.book,
+                default_risk=self.server.default_risk,
+            )
         except _BadTurn as exc:
             self._json({"error": str(exc)}, 400)
         except Exception:
@@ -298,8 +332,10 @@ def make_server(
     book_path: Path | None = None,
     port: int = 0,
     page: bytes | None = None,
+    brilliance_risk: int = 0,
 ) -> HTTPServer:
     """Load optional CPU weights once, then bind a local practice server."""
+    validate_risk(brilliance_risk)
     if type(port) is not int or not 0 <= port <= 65535:
         raise ValueError("invalid port")
     if ranker_path is not None and model_path is None:
@@ -321,6 +357,7 @@ def make_server(
     server.model, server.proof, server.page = model, proof, page
     server.tabs = OrderedDict()
     server.book = book
+    server.default_risk = brilliance_risk
     return server
 
 
@@ -331,9 +368,12 @@ def run(
     book_path: Path | None = None,
     port: int = 0,
     open_browser: bool = True,
+    brilliance_risk: int = 0,
 ) -> None:
     """Run until Ctrl+C. No game files or access logs are written."""
-    with make_server(model_path, ranker_path, book_path=book_path, port=port) as server:
+    with make_server(
+        model_path, ranker_path, book_path=book_path, port=port, brilliance_risk=brilliance_risk
+    ) as server:
         url = f"http://{_LOOPBACK}:{server.server_port}/"
         print(url, flush=True)
         if open_browser:

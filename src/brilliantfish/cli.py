@@ -9,6 +9,7 @@ import os
 import platform
 import sys
 from pathlib import Path
+from time import perf_counter
 
 from . import __version__
 from .fetch import digest, fetch_samples
@@ -43,7 +44,18 @@ def _weights(p):
     )
 
 
+def _risk(p):
+    p.add_argument(
+        "--brilliance-risk",
+        type=int,
+        default=0,
+        metavar="PP",
+        help="maximum estimated win loss per extra sacrifice, 0..20 percentage points (0 keeps the original policy)",
+    )
+
+
 def _budget(p, *, uci=False):
+    _risk(p)
     p.add_argument("--depth", type=int, default=3 if uci else 2)
     p.add_argument("--nodes", type=int, default=20000 if uci else 6000)
     _weights(p)
@@ -136,9 +148,11 @@ def _parse():
     p = sub.add_parser("choose", help="play one move without the teacher")
     _position(p)
     _budget(p)
+    p.set_defaults(nodes=None)
     p.add_argument("--style", action="store_true")
     p.add_argument("--movetime-ms", type=int)
     p = sub.add_parser("play", help="open the local practice board in a browser")
+    _risk(p)
     _weights(p)
     p.add_argument("--ranker", type=Path, help="use this JSON ranker in proof mode")
     p.add_argument("--book", type=Path, help="optional local repertoire for opening practice")
@@ -223,6 +237,10 @@ def _doctor(args):
 
 def _dispatch(a):
     cmd = a.action
+    if hasattr(a, "brilliance_risk"):
+        from .risk import validate_risk
+
+        validate_risk(a.brilliance_risk)
     if cmd == "doctor":
         return _doctor(a)
     if cmd == "fetch":
@@ -288,44 +306,57 @@ def _dispatch(a):
         from .certified import make_player
         from .matches import load_player
         from .player import choose
+        from .risk import EXTRA_NODES, apply_risk
 
         pos = _replay(a)
         proof = make_player(a.proof_order, a.ranker, a.model)
-        if proof:
-            trial = proof.decide(
-                pos,
-                model=load_player(a.model),
-                depth=a.depth,
-                nodes=a.nodes,
-                movetime_ms=a.movetime_ms,
-            )
-            d = trial.selected
-            return {
-                "fen": pos.fen,
-                "san": pos.san(d.move) if d.move != "0000" else None,
-                **d.as_dict(),
-                "proof_probes": trial.spent,
-                "certificate": trial.certificate,
-                "attempts": trial.attempts,
-            }
-        move = choose(
-            pos,
-            model=load_player(a.model),
-            style=a.style,
+        model = load_player(a.model)
+        options = dict(
+            model=model,
             depth=a.depth,
-            nodes=a.nodes,
+            nodes=6000 if a.nodes is None else a.nodes,
             movetime_ms=a.movetime_ms,
         )
+        deadline = None if a.movetime_ms is None else perf_counter() + a.movetime_ms / 1000
+        more = {}
+        probes = 0
+        if proof:
+            trial = proof.decide(pos, **options)
+            move, probes = trial.selected, trial.spent
+            more.update(
+                proof_probes=probes, certificate=trial.certificate, attempts=trial.attempts
+            )
+        else:
+            move = choose(pos, **options, style=a.style)
+        if a.brilliance_risk:
+            remaining = (
+                EXTRA_NODES if a.nodes is None else max(0, a.nodes - move.nodes - probes)
+            )
+            move, more["risk"] = apply_risk(
+                pos,
+                move,
+                a.brilliance_risk,
+                model=model,
+                ranker=proof.ranker if proof else None,
+                nodes=remaining,
+                deadline=deadline,
+            )
         return {
             "fen": pos.fen,
             "san": pos.san(move.move) if move.move != "0000" else None,
             **move.as_dict(),
+            **more,
         }
     if cmd == "play":
         from .practice import run
 
         return run(
-            a.model, a.ranker, book_path=a.book, port=a.port, open_browser=not a.no_browser
+            a.model,
+            a.ranker,
+            book_path=a.book,
+            port=a.port,
+            open_browser=not a.no_browser,
+            brilliance_risk=a.brilliance_risk,
         )
     if cmd == "uci":
         from .uci import serve
@@ -341,6 +372,7 @@ def _dispatch(a):
             depth=a.depth,
             nodes=a.nodes,
             proof=proof,
+            brilliance_risk=a.brilliance_risk,
         )
     if cmd == "match":
         from .matches import play_match
@@ -355,6 +387,7 @@ def _dispatch(a):
             n_openings=a.openings,
             proof_order=a.proof_order,
             ranker=a.ranker,
+            brilliance_risk=a.brilliance_risk,
             seeds=tuple(a.seeds),
             opponent=a.opponent,
             command=a.command,

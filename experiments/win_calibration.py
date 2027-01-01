@@ -232,9 +232,85 @@ def run(root, workers):
     print(json.dumps(result, indent=2))
 
 
+def auxiliary_scores(record: list[str]):
+    try:
+        (sample,) = sources._game(record, SEED)
+    except (sources._Skip, ValueError):
+        return None
+    pos = sample.position
+    after = pos.play(sample.move)
+    if after.outcome():
+        return None
+    scores = {}
+    for depth in (2, 3):
+        try:
+            value, _ = _Search(LIMIT, None, None).visit(after, depth - 1, 1, -_INF, _INF)
+        except _Interrupted:
+            continue
+        if abs(value) < MATE_THRESHOLD:
+            scores[depth] = -value
+    return sample.group, canonical(pos), canonical(after), scores
+
+
+def auxiliary(root, workers):
+    """Measure the same played moves at two shorter horizons, without new labels."""
+    snapshot = root / "measured.jsonl"
+    calibration = json.loads((root / "calibration.json").read_bytes())
+    if digest(snapshot) != calibration["measured_sha256"]:
+        raise ValueError("unexpected primary sample")
+    expected = {}
+    with snapshot.open(encoding="ascii") as fh:
+        for line in fh:
+            row = json.loads(line)
+            expected[row["group"]] = row
+    if len(expected) != sum(calibration[k]["n"] for k in ("fit", "test")):
+        raise ValueError("duplicate or missing primary records")
+    rows = {2: [], 3: []}
+    with ProcessPoolExecutor(workers) as pool:
+        for month in calibration["archives"]:
+            print(month, "checking both horizons", flush=True)
+            records = games(source(root, month), Counter())
+            for result in pool.map(auxiliary_scores, records, chunksize=8):
+                if not result:
+                    continue
+                group, before, after, scores = result
+                if group not in expected:
+                    continue
+                original = expected.pop(group)
+                if (month, before, after) != (
+                    original["month"],
+                    original["before"],
+                    original["after"],
+                ):
+                    raise ValueError("position does not match the primary sample")
+                for depth, score in scores.items():
+                    rows[depth].append({**original, "score": score})
+    if expected:
+        raise ValueError("missing primary groups")
+    data = {"measured_sha256": calibration["measured_sha256"]}
+    for depth, items in rows.items():
+        report = calibrate(items)
+        data[str(depth)] = report
+        print(
+            depth,
+            report["parameters"],
+            report["test"]["n"],
+            report["test"]["brier"],
+            report["test"]["constant_brier"],
+            flush=True,
+        )
+    write_json(root / "auxiliary.json", data)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--directory", type=Path, default=ROOT)
+    parser.add_argument(
+        "--auxiliary", action="store_true", help="check depths two and three after fitting"
+    )
     parser.add_argument("--workers", type=int, choices=range(1, 13), default=4)
     args = parser.parse_args()
-    run(args.directory, args.workers)
+    if args.auxiliary:
+        auxiliary(args.directory, args.workers)
+    else:
+        run(args.directory, args.workers)
