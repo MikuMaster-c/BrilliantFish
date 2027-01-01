@@ -31,8 +31,11 @@ PANELS = {
     "check": "2026-03",
     "august": "2026-08",
     "september": "2026-09",
+    "october": "2026-10",
+    "november": "2026-11",
 }
 FIRST_SELECTOR = "740cacb4bd86802055892dc026fb255a4a81a8d76b99d0755550c4750acc71e6"
+RECOVERY_SELECTOR = "172820fd2d79877e9beeb6461c6ec0a9bcbe0c2009fc0937cf32fca0bffccaab"
 COUNTS = {"natural": 2048, "offer": 1024}
 APRIL = "75346a3bedd5434d4d5b56a1d2a906e0ce8bcb46c092a7dc39e7755cc1a7eccd"
 
@@ -140,9 +143,9 @@ def inputs(runs, name):
     info = json.loads(file.with_suffix(".json").read_bytes())
     student = runs / "pilot/student"
     selector = fingerprint(Path(risk.__file__).read_text("utf-8"))
-    # Keep both frozen versions side by side on identical positions. An update
-    # must not silently replace the observations that motivated it.
-    destination = directory if selector == FIRST_SELECTOR else directory / "recovery"
+    # Keep decisions on identical positions separate by the complete selector source.
+    tag = {FIRST_SELECTOR: "", RECOVERY_SELECTOR: "recovery"}.get(selector, selector)
+    destination = directory / tag
     return (
         destination,
         list(read(curve_data.checked(file, info["sha256"]))),
