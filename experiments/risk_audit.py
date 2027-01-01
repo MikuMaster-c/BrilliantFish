@@ -164,7 +164,9 @@ def predict(runs, name, workers):
     print(name, digest(out), Counter(r["status"] for r in predictions), flush=True)
 
 
-def score(runs, name, engine):
+def score(runs, name, engine, *, depth=16):
+    # A deeper post-hoc sensitivity check must never overwrite the primary review.
+    suffix = "" if depth == 16 else f"-d{depth}"
     directory, rows, _, config = inputs(runs, name)
     file = directory / "choices.json"
     pin = digest(file)
@@ -182,12 +184,12 @@ def score(runs, name, engine):
         pos = restore(row)
         for move in sorted(alternatives):
             key = (index, move)
-            evidence = assess(engine, pos, base, move, 16)
+            evidence = assess(engine, pos, base, move, depth)
             audits[key] = evidence
             events.append({"index": index, "move": move, "details": evidence})
     if digest(file) != pin or inputs(runs, name)[3] != config:
         raise ValueError("changed evaluation inputs")
-    write_json(directory / "reviews.json", events)
+    write_json(directory / f"reviews{suffix}.json", events)
     print("Reviewed", len(audits), "distinct changes", flush=True)
     groups = {}
     for stratum in COUNTS:
@@ -236,11 +238,11 @@ def score(runs, name, engine):
         choices_sha256=pin,
         teacher=engine.name,
         teacher_sha256=digest(engine.path),
-        teacher_depth=16,
+        teacher_depth=depth,
         distinct_changes=len(audits),
         groups=groups,
     )
-    write_json(directory / "results.json", result)
+    write_json(directory / f"results{suffix}.json", result)
     for s, g in groups.items():
         print(
             s,
@@ -258,7 +260,10 @@ if __name__ == "__main__":
     p.add_argument("--workers", type=int, choices=range(1, 9), default=4)
     p.add_argument("--runs", type=Path, default=Path("runs"))
     p.add_argument("--stockfish", type=Path, default=os.getenv("BRILLIANTFISH_STOCKFISH"))
+    p.add_argument("--review-depth", type=int, choices=(16, 20), default=16)
     a = p.parse_args()
+    if a.stage != "score" and a.review_depth != 16:
+        p.error("--review-depth can only be used with score")
     if a.stage == "prepare":
         prepare(a.runs, a.name)
     elif a.stage == "predict":
@@ -269,4 +274,4 @@ if __name__ == "__main__":
         with Stockfish(a.stockfish, timeout=120) as teacher:
             if teacher.name != "Stockfish 19":
                 raise ValueError("expected Stockfish 19")
-            score(a.runs, a.name, teacher)
+            score(a.runs, a.name, teacher, depth=a.review_depth)

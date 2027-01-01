@@ -352,3 +352,23 @@ def test_output_guards(tmp_path):
     ):
         with pytest.raises(ValueError):
             matches.play_match(tmp_path / "match.jsonl", weights=None, **opts)
+
+
+def test_risk_match_pairs_identical_base_policies(tmp_path, monkeypatch):
+    calls = []
+
+    def select(pos, **kwargs):
+        calls.append(kwargs["style"])
+        return _selector(pos)
+
+    monkeypatch.setattr(matches, "choose", select)
+    monkeypatch.setattr(arena, "capture_opponent", lambda seed: _script)
+    report = matches.play_match(
+        tmp_path / "match.jsonl", weights=None, n_openings=1, max_plies=2, brilliance_risk=4
+    )
+    assert calls == [False] * 4
+    assert report["reasons"] == {"control": {"script": 2}, "style": {"script": 2}}
+    assert report["risk"] == {"budget_pp": 4, "extra_nodes": 0, "status": {"protected": 2}}
+    with pytest.raises(ValueError, match="brilliance risk"):
+        matches.play_match(tmp_path / "bad.jsonl", weights=None, brilliance_risk=21)
+    assert not (tmp_path / "bad.jsonl").exists()

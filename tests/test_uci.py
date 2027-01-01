@@ -214,3 +214,61 @@ def test_gui_disconnect(monkeypatch) -> None:
     monkeypatch.setattr(sys, "stdout", output)
     uci.serve()
     assert output.closed
+
+
+def test_risk_limits_and_reset(monkeypatch):
+    pos = "position fen r1bqk2r/pppp2pp/5n2/2bNppB1/1PB1P3/3P4/P1P3PP/R2Q1K1R b kq b3 0 10"
+    go = "go depth 2 nodes 30000"
+    low = _script(monkeypatch, pos, "setoption name BrillianceRisk value 2", go)
+    assert "2pp over_budget" in low[-2] and "needs 3pp" in low[-2]
+    assert low[-1] == "bestmove c5d4"
+    high = _script(
+        monkeypatch,
+        pos,
+        "setoption name BRILLIANCERISK value 3",
+        "setoption name BrillianceRisk value 3.5",
+        "setoption name BrillianceRisk value 21",
+        "setoption name BrillianceRisk",
+        go,
+    )
+    assert all("expects an integer" in msg for msg in high[:3])
+    assert "3pp selected" in high[-2] and "estimated_loss 2.1778pp" in high[-2]
+    assert high[-1] == "bestmove f6d5"
+    assert "pv f6d5" in high[-3]
+    assert int(high[-3].split(" nodes ")[1].split()[0]) <= 30000
+    reset = _script(
+        monkeypatch,
+        pos,
+        "setoption name BrillianceRisk value 3",
+        "setoption name BrillianceRisk value 0",
+        go,
+    )
+    assert len(reset) == 2 and reset[-1] == "bestmove c5d4"
+    short = _script(
+        monkeypatch, pos, "setoption name BrillianceRisk value 20", "go depth 2 nodes 1000"
+    )
+    assert "incomplete" in short[-2] and short[-1] == "bestmove c5d4"
+    assert int(short[0].split(" nodes ")[1].split()[0]) <= 1000
+    instant = _script(
+        monkeypatch, pos, "setoption name BrillianceRisk value 3", "go movetime 0"
+    )
+    assert "depth 0" in instant[0] and "protected" in instant[1]
+    assert instant[-1].split()[-1] in Position(pos.removeprefix("position fen ")).legal
+
+
+def test_stop_during_extra_search_retains_the_original_move(monkeypatch):
+    def interrupt(pos, move, risk, **kwargs):
+        assert kwargs["stop"].wait(timeout=5)
+        return move, dict(status="incomplete", budget_pp=risk)
+
+    base = Decision("e2e4", 2, 512, 25, ("e2e4",), "search")
+    monkeypatch.setattr(uci, "choose", Mock(return_value=base))
+    monkeypatch.setattr(uci, "apply_risk", interrupt)
+    commands = ("setoption name BrillianceRisk value 8", "go infinite", "stop", "stop")
+    lines = _script(monkeypatch, *commands)
+    assert len(lines) == 3 and "8pp incomplete" in lines[-2]
+    assert lines[-1] == "bestmove e2e4"
+    monkeypatch.setattr(uci, "apply_risk", Mock(side_effect=RuntimeError("private detail")))
+    lines = _script(monkeypatch, commands[0], "go depth 2")
+    assert lines[-1] == "bestmove e2e4"
+    assert "kept original" in lines[-2] and "private" not in lines[-2]

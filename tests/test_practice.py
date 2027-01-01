@@ -276,3 +276,42 @@ def test_playing_other_tabs_does_not_clear_a_mate_plan(server):
     for i in range(17):
         server.player(f"{i:032x}")
     assert len(server.tabs) == 16
+
+
+def test_change_risk_during_play(server):
+    opening = (
+        "e2e4 e7e5 b1c3 b8c6 f1c4 f7f5 d2d3 g8f6 c1g5 f8c5 g1f3 c6d4 f3d4 c5d4 c3d5 d4f2 e1f1 f2c5 b2b4"
+    ).split()
+    opts = dict(moves=opening, play=True, mode="control")
+    zero = _turn(server, **opts)
+    assert _turn(server, **opts, brilliance_risk=0) == zero
+    assert "risk" not in zero["decision"]
+    low = _turn(server, **opts, brilliance_risk=2)
+    high = _turn(server, **opts, brilliance_risk=3)
+    assert low["moves"] == zero["moves"] and low["san"][-1] == "Bd4"
+    assert high["san"][-1] == "Nxd5" and "10. b4 Nxd5" in high["pgn"]
+    assert low["decision"]["risk"]["status"] == "over_budget"
+    assert high["decision"]["risk"]["status"] == "selected"
+    for key in ("comparisons", "base_san", "offer_san", "loss_pp", "nodes"):
+        assert low["decision"]["risk"][key] == high["decision"]["risk"][key]
+    assert high["decision"]["nodes"] <= 30000
+    assert _turn(server, **opts) == zero
+    # The requesting tab can explicitly override a launch-time default.
+    server.default_risk = 3
+    assert _request(server, "GET", "/api/info")[1]["brilliance_risk"] == 3
+    assert _turn(server, **opts) == high
+    assert _turn(server, **opts, brilliance_risk=0) == zero
+    for value in (-1, True, False, 21, 1.5, "3", None):
+        assert _post(server, START | {"brilliance_risk": value})[0] == 400
+    assert _post(server, START | {"brilliance_risk": 10, "risk": 2})[0] == 400
+
+
+def test_risk_cannot_replace_a_proved_mate_or_its_followup(server):
+    base = dict(human="b", play=True, brilliance_risk=20)
+    result = _turn(server, moves=MATE_SETUP, **base)
+    assert result["decision"]["reason"] == "proved_offer"
+    assert result["decision"]["risk"]["status"] == "protected"
+    next_move = _turn(server, moves=[*result["moves"], "g8h7"], **base)
+    assert next_move["decision"]["reason"] == "proof_continuation"
+    assert next_move["decision"]["move"] == "f3h3"
+    assert next_move["decision"]["nodes"] == 0

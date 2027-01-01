@@ -133,3 +133,33 @@ def test_uci_proof_respects_explicit_initial_style(monkeypatch, capsys):
         monkeypatch.setattr(sys, "stdin", io.StringIO("uci\nquit\n"))
         assert cli.main(["uci", "--proof-order", "forcing", *args]) == 0
         assert f"default {str(expect).lower()}" in capsys.readouterr().out
+
+
+def test_choose_reports_loss_and_uses_only_residual_nodes(capsys):
+    args = [
+        "choose",
+        "--fen",
+        "r1bqk2r/pppp2pp/5n2/2bNppB1/1PB1P3/3P4/P1P3PP/R2Q1K1R b kq b3 0 10",
+    ]
+    for amount, expected in [(0, "Bd4"), (2, "Bd4"), (3, "Nxd5")]:
+        assert cli.main([*args, "--brilliance-risk", str(amount)]) == 0
+        row = json.loads(capsys.readouterr().out)
+        assert row["san"] == expected
+        if not amount:
+            assert "risk" not in row
+        else:
+            assert row["risk"]["required_pp"] == 3 and row["risk"]["loss_pp"] == 2.1778
+    assert cli.main([*args, "--brilliance-risk", "20", "--nodes", "1000"]) == 0
+    row = json.loads(capsys.readouterr().out)
+    assert row["nodes"] <= 1000 and row["san"] == "Bd4"
+    assert row["risk"]["status"] == "incomplete"
+    assert cli.main([*args, "--brilliance-risk", "21"]) == 1
+    assert "from 0 to 20" in capsys.readouterr().err
+
+
+def test_risk_is_a_separate_uci_default(monkeypatch, capsys):
+    monkeypatch.setattr(sys, "stdin", io.StringIO("uci\nquit\n"))
+    assert cli.main(["uci", "--brilliance-risk", "5"]) == 0
+    text = capsys.readouterr().out
+    assert "Style type check default false" in text
+    assert "BrillianceRisk type spin default 5 min 0 max 20" in text
