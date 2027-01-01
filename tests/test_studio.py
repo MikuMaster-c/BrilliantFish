@@ -36,3 +36,35 @@ def test_study_frames_and_export():
             assert result.certificate and verify(root, result.certificate)
             for line in s["lines"]:
                 assert line["frames"][-1][-1] == "0-1"
+
+
+def test_risk_studies_are_playable_transpositions():
+    from brilliantfish import practice, risk
+    from brilliantfish.certified import ProofPlayer
+    from experiments.risk_studies import LIMITS, cases, opening
+
+    page = files("brilliantfish").joinpath("studio.html").read_text("utf8")
+    assert 'id="risk-dial"' in page and f'max="{risk.MAX_RISK}"' in page
+    assert "brilliance_risk: budget()" in page
+    for key, example in cases().items():
+        start = opening(key, example).position()
+        assert start.turn == ("w" if key in {"bishop", "forkWhite"} else "b")
+        assert 1 <= LIMITS[key] <= risk.MAX_RISK
+        if key in {"queen", "forkWhite"}:
+            continue  # These two are offered only with optional student weights.
+        request = dict(
+            moves=list(start.moves),
+            human="b" if start.turn == "w" else "w",
+            mode="control",
+            play=True,
+            brilliance_risk=LIMITS[key],
+        )
+        result = practice._turn(request, None, ProofPlayer("forcing"))
+        detail = result["decision"]["risk"]
+        assert detail["status"] == "selected" and detail["required_pp"] == LIMITS[key]
+        assert (
+            start.play(result["decision"]["move"]).san(example["reply"]) == detail["acceptance"]
+        )
+        reply = request | {"moves": [*result["moves"], example["reply"]]}
+        outcome = practice._turn(reply, None, ProofPlayer("forcing"))
+        assert outcome["san"][-1] == detail["follow"]

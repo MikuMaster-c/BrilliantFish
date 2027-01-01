@@ -55,6 +55,7 @@
         cursor: default;
       }
       button:focus-visible,
+      input:focus-visible,
       select:focus-visible,
       a:focus-visible {
         outline: 3px solid #c28726;
@@ -435,8 +436,140 @@
         margin-top: 16px;
       }
       #mode-note {
+        margin-top: 8px;
+      }
+      .risk-control {
+        margin-top: 14px;
+        padding-top: 12px;
+        border-top: 1px solid var(--line);
+      }
+      .risk-control .row {
+        gap: 6px;
+      }
+      .risk-control label {
+        display: inline;
+        margin: 0;
+        cursor: pointer;
+        font-size: 14px;
+      }
+      .risk-control .em {
+        display: inline;
+        font-size: 20px;
+        line-height: 1;
+      }
+      #risk-output {
+        color: var(--green);
+        font-size: 14px;
+        font-weight: 650;
+      }
+      #risk-dial {
+        display: block;
+        width: 100%;
+        height: 32px;
+        margin: 0;
+        cursor: pointer;
+        accent-color: var(--green);
+      }
+      #risk-dial:disabled {
+        cursor: default;
+      }
+      .risk-control .ghost,
+      #risk-actions button {
+        white-space: nowrap;
+        min-height: 28px;
+        padding: 2px 0;
+      }
+      #risk-actions {
+        align-items: center;
+        column-gap: 16px;
+        flex-wrap: wrap;
+      }
+      #risk-case {
+        min-width: 0;
+        min-height: 34px;
+        background: #f3f6f0;
+        border-radius: 8px;
+        color: var(--green);
+        padding: 4px 5px;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      #new {
+        white-space: nowrap;
+      }
+      #risk-help {
+        display: inline-grid;
+        place-items: center;
+        width: 28px;
+        height: 28px;
+        color: var(--faint);
+        font:
+          600 13px Georgia,
+          serif;
+      }
+      #risk-help span {
+        width: 17px;
+        height: 17px;
+        line-height: 15px;
+        border-radius: 50%;
+        border: 1px solid currentColor;
+      }
+      #risk-help:hover,
+      #risk-detail {
+        color: var(--green);
+      }
+      #risk-guide {
+        width: min(92vw, 480px);
+        max-height: 88vh;
+        font-size: 14px;
+        line-height: 1.65;
+      }
+      #risk-guide h2 {
+        margin: 0;
+        font-size: 21px;
+      }
+      #risk-guide p {
         margin-top: 12px;
-        min-height: 38px;
+      }
+      #risk-guide tr.marked {
+        background: #fff4dc;
+        color: #674715;
+        font-weight: 600;
+      }
+      #risk-guide table {
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+      #risk-guide td:not(:first-child),
+      #risk-guide th:not(:first-child) {
+        text-align: right;
+      }
+      #play.comparing #instruction {
+        min-height: 2lh;
+      }
+      #play.comparing #risk-actions,
+      #risk-actions:has(button:not([hidden])) {
+        display: flex;
+        min-height: 28px;
+      }
+      #instruction {
+        white-space: pre-line;
+        font-variant-numeric: tabular-nums;
+      }
+      #risk-dial:focus-visible {
+        outline-offset: 0;
+        border-radius: 6px;
+        outline-width: 2px;
+      }
+      #play.in-game .config > label,
+      #play.in-game .config > .segment,
+      #play.in-game #mode-note {
+        display: none;
+      }
+      #play.in-game .risk-control {
+        margin-top: 0;
+        padding-top: 0;
+        border-top: 0;
       }
       #history {
         max-height: 156px;
@@ -817,6 +950,22 @@
         }
       }
       @media (max-width: 440px) {
+        #play.comparing .section:first-child .row {
+          gap: 4px;
+        }
+        #play.comparing #new {
+          padding: 5px 10px;
+        }
+        #risk-guide {
+          padding: 17px;
+        }
+        #risk-guide h2 {
+          font-size: 18px;
+        }
+        #risk-guide th,
+        #risk-guide td {
+          padding: 7px 3px;
+        }
         .brand {
           font-size: 20px;
         }
@@ -887,6 +1036,7 @@
           <div class="section">
             <div class="row">
               <div class="kicker" id="engine-state">本地练习</div>
+              <select id="risk-case" aria-label="选择同局对比局面" hidden></select>
               <div class="inline">
                 <button class="icon flip" title="翻转棋盘" aria-label="翻转棋盘"></button>
                 <button id="new" class="soft">新对局</button>
@@ -894,6 +1044,10 @@
             </div>
             <h1 id="status" aria-live="polite">正在载入棋局</h1>
             <div class="desc" id="instruction">点选棋子，再点目标格。</div>
+            <div id="risk-actions">
+              <button class="ghost" id="risk-detail" hidden>查看胜率估算</button>
+              <button class="ghost" id="risk-try" hidden></button>
+            </div>
           </div>
           <div class="section config">
             <label>我的执色</label>
@@ -917,6 +1071,30 @@
               学生模型排序，自主搜索决定走法。开始对局后可通过新对局更换设置。
             </p>
             <button id="sprint" class="soft" hidden>直接从弃马局面练起</button>
+            <div class="risk-control">
+              <div class="row">
+                <div class="inline">
+                  <label for="risk-dial"><i class="em" aria-hidden="true">!!</i>妙手激进度</label>
+                  <button id="risk-help" aria-label="了解妙手激进度" aria-haspopup="dialog">
+                    <span aria-hidden="true">?</span>
+                  </button>
+                </div>
+                <output id="risk-output" for="risk-dial">0 · 关闭</output>
+              </div>
+              <input
+                id="risk-dial"
+                type="range"
+                min="0"
+                max="20"
+                step="1"
+                value="0"
+                aria-describedby="risk-note"
+              />
+              <div class="row">
+                <span id="risk-note" class="muted">保留原策略，不额外冒险。</span>
+                <button class="ghost" id="risk-demo">同局对比</button>
+              </div>
+            </div>
           </div>
           <div class="section tight">
             <div class="row">
@@ -1000,6 +1178,38 @@
         <button id="restart" class="primary">开始新对局</button>
       </div>
     </dialog>
+    <dialog id="risk-guide" aria-labelledby="risk-title">
+      <div class="row">
+        <h2 id="risk-title">愿为妙手让多少胜率？</h2>
+        <button class="icon close" aria-label="关闭"></button>
+      </div>
+      <div id="risk-evidence" hidden>
+        <p id="risk-verdict"></p>
+        <table aria-label="原着和弃子的估算胜率">
+          <thead>
+            <tr>
+              <th>深度</th>
+              <th id="risk-base"></th>
+              <th id="risk-offer"></th>
+              <th>变化</th>
+            </tr>
+          </thead>
+          <tbody id="risk-comparisons"></tbody>
+        </table>
+        <p id="risk-line"></p>
+      </div>
+      <p>
+        0 保留原策略。设为 3 时，如果原着胜率估计有 65%，弃子后至少要有 62%
+        才会考虑。找不到合适的弃子就照常走。
+      </p>
+      <p>
+        每手分别搜索两层、三层和四层，三次估算都在上限内才会尝试。已找到的杀棋、开局表安排和避免重复的走法优先。
+      </p>
+      <p class="desc">
+        胜率用 Lichess
+        实战估算，和棋不计胜。单手估算可能出错，风险会累积。主动弃子不保证获得平台的双叹号。
+      </p>
+    </dialog>
     <dialog id="analysis">
       <div class="row">
         <div class="kicker">BrilliantFish · CPU 小试</div>
@@ -1007,8 +1217,8 @@
       </div>
       <h2>5 盘弃马获胜，来自同一种双攻</h2>
       <p>
-        在 Maia-3 的 500 档确认赛里，两版各赢 192 盘。加上开局表后，赢棋且走出合格弃子的对局从 0 盘增至
-        5 盘。它们只涉及两个局面，都靠弃马争取中心兵双攻。
+        在 Maia-3 的 500 档确认赛里，两版各赢 192 盘。加上开局表后，赢棋且走出合格弃子的对局从 0
+        盘增至 5 盘。它们只涉及两个局面，都靠弃马争取中心兵双攻。
       </p>
       <h3>同一模型，加开局表有什么变化？</h3>
       <table>
@@ -1042,8 +1252,9 @@
       </p>
       <h3>取消弃马会怎样？</h3>
       <p class="desc">
-        赛后从头重放相同的开局，保留准备着。500 档的 5 盘取消弃马后仍然全胜，但合格弃子全部消失。1500
-        档有 1 盘从负变胜。弃子与输赢都值得复盘，这几个分支无法预测下一盘的结果。
+        赛后从头重放相同的开局，保留准备着。500 档的 5
+        盘取消弃马后仍然全胜，但合格弃子全部消失。1500 档有 1
+        盘从负变胜。弃子与输赢都值得复盘，这几个分支无法预测下一盘的结果。
       </p>
       <h3>从第一轮到确认赛</h3>
       <p class="desc">
@@ -1053,8 +1264,9 @@
       <h3>模型学到了什么？</h3>
       <p class="desc">
         68,261 个参数，使用 Lichess CC0 数据与本地标签训练。796 个测试局面中，模型首选与教师一致率
-        33.4%，前三着覆盖率 55.2%。独立的 512 道弃子题经深度 16 复查，基础搜索命中 135 道，加寻杀后命中
-        137 道，简单的将军优先也能达到 137 道。在另外 1,024 个实战局面中未出现这种改进。
+        33.4%，前三着覆盖率 55.2%。独立的 512 道弃子题经深度 16 复查，基础搜索命中 135
+        道，加寻杀后命中 137 道，简单的将军优先也能达到 137 道。在另外 1,024
+        个实战局面中未出现这种改进。
       </p>
       <p class="desc">
         另取 1,024 个随机实战局面，四次初始化的平均结果显示，训练局面从 1,630 增至 6,546
@@ -1095,7 +1307,8 @@
       }
       for (const key of ["first", "prev", "last", "undo", "save"])
         $(key).innerHTML = icon(key) + $(key).innerHTML;
-      for (const key of ["flip", "close"]) all("." + key).forEach((el) => (el.innerHTML = icon(key)));
+      for (const key of ["flip", "close"])
+        all("." + key).forEach((el) => (el.innerHTML = icon(key)));
       all(".close").forEach((el) => (el.onclick = () => el.closest("dialog").close()));
       const files = "abcdefgh";
       const names = { k: "王", q: "后", b: "象", n: "马", r: "车", p: "兵" };
@@ -1255,6 +1468,143 @@
         setSeat("upper", flip ? "w" : "b", turn, playing, end);
         setSeat("lower", flip ? "b" : "w", turn, playing, end);
       }
+      // The reply is an optional human action. All CPU decisions and prices are live.
+      // prettier-ignore
+      const practiceLines = {
+        "queen": {"name":"献后换后","moves":"d2d4 e7e5 e2e4 e5d4 d1d4 b8c6 d4e3 f8b4 c2c3 b4a5 f1c4 g7g6 e3g3 g8f6 c1g5","reply":"g5d8"},
+        "knight": {"name":"马将抽后","moves":"e2e4 e7e5 b1c3 b8c6 f1c4 f7f5 d2d3 g8f6 c1g5 f8c5 g1f3 c6d4 f3d4 c5d4 c3d5 d4f2 e1f1 f2c5 b2b4","reply":"g5d8"},
+        "bishop": {"name":"引王出营","moves":"e2e4 e7e5 d2d4 e5d4 f1c4 b8c6 c2c3 f8e7 c3d4 g8f6 e4e5 f6e4","reply":"e8f7"},
+        "forkBlack": {"name":"中心双攻","moves":"e2e4 e7e5 g1f3 b8c6 b1c3 g8f6 f1c4","reply":"c3e4"},
+        "forkWhite": {"name":"中心双攻","moves":"e2e4 e7e5 g1f3 b8c6 b1c3 f8c5","reply":"c6e5"}
+      };
+      const dial = $("risk-dial");
+      let demo = null;
+      let practiceStart = null;
+      function examples() {
+        const forks = mode !== "opening";
+        if (human === "b") return forks && cap.model ? ["bishop", "forkWhite"] : ["bishop"];
+        const options = cap.model ? ["queen"] : [];
+        if (cap.learned || !cap.model) options.push("knight");
+        if (forks) options.push("forkBlack");
+        return options;
+      }
+      function loadExample(key, preview = true) {
+        return send(practiceLines[key].moves.split(" "), preview, key);
+      }
+      function exampleReply(detail) {
+        if (!demo || detail?.status !== "selected") return null;
+        const move = practiceLines[demo].reply;
+        if (!game.legal.includes(move)) return null;
+        const board = parse(game.fen);
+        const to = move.slice(2);
+        const piece = board[move.slice(0, 2)].toUpperCase();
+        if (board[to] !== detail.victim || detail.acceptance !== piece + "x" + to) return null;
+        return move;
+      }
+      const budget = () => Number(dial.value);
+      const percent = (value) => value.toFixed(2) + "%";
+      const cost = (detail) => {
+        const value = detail.loss_pp;
+        if (value > 0 && value < 0.01) return "不足 0.01";
+        const shown = value.toFixed(2);
+        return detail.required_pp > 1 && detail.required_pp > Math.ceil(Number(shown))
+          ? "略超 " + shown
+          : shown;
+      };
+      function winChange(entry) {
+        const diff = entry.offer_win_pct - entry.base_win_pct;
+        if (Math.abs(diff) < 0.005) return "≈ 0";
+        return (diff < 0 ? "−" : "+") + Math.abs(diff).toFixed(2);
+      }
+      function drawRisk() {
+        const n = budget();
+        $("risk-output").textContent = n ? n + " 个百分点" : "0 · 关闭";
+        dial.setAttribute(
+          "aria-valuetext",
+          n ? "每手预计胜率最多降低 " + n + " 个百分点" : "关闭，保留原策略",
+        );
+        let note = n ? "例如，65% 最多降至 " + (65 - n) + "%。" : "保留原策略，不额外冒险。";
+        if (demo) note = "拖动后重算同一手棋。";
+        else if (game?.moves.length > (human === "b" ? 1 : 0) && !game.outcome && !busy) {
+          const last = game.decision?.risk;
+          if (game.decision?.reason.startsWith("book_")) note = "这手按开局表走，不受上限影响。";
+          else if (n !== (last?.budget_pp ?? 0)) note = "新设置从引擎下一手生效。";
+          else if (n && last?.status === "incomplete") note = "未算完，保留原着。";
+          else if (n && ["screened", "no_offer"].includes(last?.status))
+            note = "上一手没有找到合适的弃子。";
+          else if (n && last?.status === "already_offer") note = "原着本身已有弃子机会。";
+        }
+        $("risk-note").textContent = note;
+      }
+      function explainRisk(detail) {
+        const rated = Boolean(detail?.comparisons);
+        $("risk-evidence").hidden = !rated;
+        if (rated) {
+          const played = detail.status === "selected";
+          $("risk-verdict").textContent =
+            "这手上限为 " +
+            detail.budget_pp +
+            " 个百分点。" +
+            (played ? "引擎选择了 " + detail.offer_san : "弃子超出上限，保留 " + detail.base_san) +
+            "。变化按百分点计，高亮行决定能否改走。";
+          $("risk-base").textContent = detail.base_san;
+          $("risk-offer").textContent = detail.offer_san;
+          const tbody = $("risk-comparisons");
+          tbody.replaceChildren();
+          for (const entry of detail.comparisons) {
+            const row = tbody.insertRow();
+            row.classList.toggle("marked", entry.depth === detail.depth);
+            for (const cell of [
+              entry.depth + " 层",
+              percent(entry.base_win_pct),
+              percent(entry.offer_win_pct),
+              winChange(entry),
+            ])
+              row.insertCell().textContent = cell;
+          }
+          $("risk-line").textContent =
+            "若走 " +
+            detail.offer_san +
+            " 献" +
+            names[detail.victim.toLowerCase()] +
+            "，对手用 " +
+            detail.acceptance +
+            " 接受，引擎预计可以回 " +
+            detail.follow +
+            "。";
+        }
+        $("risk-guide").showModal();
+      }
+      $("risk-help").onclick = () => explainRisk(game?.decision?.risk);
+      $("risk-detail").onclick = () => explainRisk(game?.decision?.risk);
+      dial.oninput = drawRisk;
+      dial.onchange = async () => {
+        drawRisk();
+        if (demo && !busy) {
+          const focused = document.activeElement === dial;
+          await loadExample(demo, false);
+          if (focused) dial.focus({ preventScroll: true });
+        }
+      };
+      $("risk-demo").onclick = () => {
+        if (busy || problem) return;
+        if (demo) return send([]);
+        if (game?.moves.length > (human === "b" ? 1 : 0)) return;
+        const list = $("risk-case");
+        list.replaceChildren();
+        for (const key of examples()) {
+          list.add(new Option("同局对比 · " + practiceLines[key].name, key));
+        }
+        loadExample(list.value);
+      };
+      $("risk-case").onchange = (event) => {
+        if (demo && !busy) loadExample(event.target.value);
+      };
+      $("risk-try").onclick = () => {
+        if (!canPlay() || !demo) return;
+        const reply = exampleReply(game.decision?.risk);
+        if (reply) send([...game.moves, reply], true);
+      };
       function drawLive() {
         if (session !== "play") return;
         const ended = game?.outcome,
@@ -1295,7 +1645,41 @@
             msg = "引擎额外算了一层，找到了避免重复局面的走法。";
           if (game.decision.reason === "proved_offer")
             msg = "引擎发现弃子后有强制将杀，已逐一检查合法防守。";
-          if (game.decision.reason === "proof_continuation") msg = "引擎正在执行已经验证的将杀变化。";
+          if (game.decision.reason === "proof_continuation")
+            msg = "引擎正在执行已经验证的将杀变化。";
+        }
+        const detail = game?.decision?.risk;
+        const compared = !busy && !ended && !problem && detail?.comparisons;
+        $("risk-detail").hidden = !compared && !(demo && !busy && !problem);
+        $("risk-detail").textContent = compared ? "查看胜率估算" : "了解胜率上限";
+        $("risk-try").hidden = !compared || !exampleReply(detail);
+        if (!$("risk-try").hidden) $("risk-try").textContent = "试走 " + detail.acceptance;
+        if (compared) {
+          const used = detail.status === "selected";
+          const actual = used ? detail.offer_san : detail.base_san;
+          status = actual + (used ? " · 献" + names[detail.victim.toLowerCase()] : " · 保留原着");
+          if (game.check) status += "，将军";
+          msg =
+            detail.base_san +
+            " " +
+            percent(detail.base_win_pct) +
+            " → " +
+            detail.offer_san +
+            " " +
+            percent(detail.offer_win_pct) +
+            "\n" +
+            (detail.loss_pp ? "预计少 " + cost(detail) + " 点" : "预计胜率未降低") +
+            (used
+              ? "，上限 " + detail.budget_pp + " 点。"
+              : detail.required_pp <= Number(dial.max)
+                ? "，调到 " + detail.required_pp + " 点可选。"
+                : "，超出最高档。");
+        } else if (demo && !busy && !ended && game?.decision) {
+          status = game.san.at(-1) + " · 同局对比";
+          msg =
+            budget() === 0
+              ? "当前按原策略落子。拖动滑块看变化，也可以从这里接着下。"
+              : "没有找到合适的弃子。你可以从这里接着下。";
         }
         if (problem) {
           status = "无法连接本机棋室";
@@ -1303,19 +1687,32 @@
         }
         $("status").textContent = status;
         $("instruction").textContent = msg;
-        $("engine-state").textContent = cap.model
-          ? "BrilliantFish · 学生模型"
-          : "BrilliantFish · 纯搜索";
+        const playing = n > (human === "b" ? 1 : 0);
+        const label = { control: "基础搜索", proof: "弃子寻杀", opening: "开局实验" }[mode];
+        $("play").classList.toggle("in-game", playing);
+        $("play").classList.toggle("comparing", Boolean(demo));
+        $("risk-case").hidden = !demo || $("risk-case").options.length < 2;
+        $("risk-case").disabled = busy;
+        if (demo) $("risk-case").value = demo;
+        $("engine-state").hidden = !$("risk-case").hidden;
+        $("engine-state").textContent = playing
+          ? (demo ? "同局对比" : "你执" + (human === "w" ? "白" : "黑")) + " · " + label
+          : "BrilliantFish · " + (cap.model ? "学生模型" : "纯搜索");
         $("mode-note").textContent =
           mode === "proof"
-            ? (cap.learned ? "学习排序提名弃子。" : "将军优先提名弃子。") +
-              "证明能应对全部防守才改走弃子。遇到重复局面会额外复查。"
-            : (cap.model ? "学生模型参与走法排序。" : "按棋子价值和位置搜索。") +
-              "你落下第一手后，执色与策略锁定到新对局。";
+            ? "优先寻找能应对全部防守的弃子杀棋。"
+            : cap.model
+              ? "模型为走法排序，本地搜索决定落子。"
+              : "按棋子价值和位置搜索。";
         if (mode === "opening")
           $("mode-note").textContent =
             "按离线开局表争取弃马机会，重复局面可能多算一层。这个实验模式仍可能出错。";
-        const lock = busy || n > (human === "b" ? 1 : 0);
+        const lock = busy || playing;
+        dial.disabled = busy || problem || Boolean(ended);
+        drawRisk();
+        $("risk-demo").hidden = playing && !demo;
+        $("risk-demo").disabled = busy || problem;
+        $("risk-demo").textContent = demo ? "返回起点" : "同局对比";
         document.querySelector('[data-mode="opening"]').hidden = !cap.opening;
         $("extra-title").hidden = $("extra-hint").hidden = !cap.opening;
         $("sprint").hidden = !cap.opening || mode !== "opening" || n > (human === "b" ? 1 : 0);
@@ -1331,7 +1728,7 @@
           b.setAttribute("aria-pressed", String(b.dataset.mode === mode));
         }
         $("new").disabled = busy;
-        $("undo").disabled = busy || !game || n <= (human === "w" ? 0 : 1);
+        $("undo").disabled = busy || !game || Boolean(demo) || n <= (human === "w" ? 0 : 1);
         $("save").disabled = busy || !n;
         $("ply-count").textContent = n ? Math.ceil(n / 2) + " 回合" : "尚未开始";
         let history = "";
@@ -1354,14 +1751,16 @@
         const res = await fetch("/api/turn", {
           method: "POST",
           headers: { "Content-Type": "application/json", "X-Practice-Tab": tabId },
-          body: JSON.stringify({ human, mode, moves, play }),
+          body: JSON.stringify({ human, mode, moves, play, brilliance_risk: budget() }),
           cache: "no-store",
         });
         if (!res.ok) throw new Error("turn");
         return res.json();
       }
-      async function send(moves, preview = false) {
+      async function send(moves, preview = false, example = null) {
         if (busy) return;
+        const previousDemo = demo;
+        demo = example;
         selected = null;
         busy = true;
         problem = false;
@@ -1381,9 +1780,12 @@
               );
             }
             game = received;
+            if (demo) practiceStart = { key: demo, moves: game.moves };
+            else if (!moves.length) practiceStart = null;
           }
         } catch {
           game = saved;
+          demo = previousDemo;
           problem = true;
         } finally {
           busy = false;
@@ -1426,7 +1828,10 @@
       );
       $("undo").onclick = () => {
         const drop = game.turn === human ? 2 : 1;
-        send(game.moves.slice(0, Math.max(0, game.moves.length - drop)));
+        const target = game.moves.slice(0, Math.max(0, game.moves.length - drop));
+        if (practiceStart && target.join(" ") === practiceStart.moves.join(" "))
+          return loadExample(practiceStart.key, false);
+        send(target);
       };
       $("sprint").onclick = () => {
         if (busy || mode !== "opening" || !cap.opening) return;
@@ -1436,7 +1841,9 @@
       };
       $("save").onclick = () => download("BrilliantFish-" + mode + ".pgn", game.pgn);
       function canPlay() {
-        return session === "play" && game && !busy && !problem && !game.outcome && game.turn === human;
+        return (
+          session === "play" && game && !busy && !problem && !game.outcome && game.turn === human
+        );
       }
       function pick(sq, from) {
         if (!canPlay()) return;
@@ -1478,7 +1885,12 @@
       $("board").addEventListener("pointerdown", (e) => {
         muteClick = false;
         const b = e.target.closest(".sq");
-        if (!b || !canPlay() || !game.legal.some((m) => m.startsWith(b.dataset.sq)) || e.button !== 0)
+        if (
+          !b ||
+          !canPlay() ||
+          !game.legal.some((m) => m.startsWith(b.dataset.sq)) ||
+          e.button !== 0
+        )
           return;
         drag = { button: b, start: b.dataset.sq, x: e.clientX, y: e.clientY, id: e.pointerId };
         b.setPointerCapture(e.pointerId);
@@ -1597,7 +2009,8 @@
         $("case-note").textContent = l.note;
         $("line-label").textContent = l.label;
         const outcome = { "1-0": "白胜", "0-1": "黑胜", "1/2-1/2": "和棋" }[frame[2]];
-        $("move-counter").textContent = (outcome ? outcome + " · " : "") + step + " / " + max + " 手";
+        $("move-counter").textContent =
+          (outcome ? outcome + " · " : "") + step + " / " + max + " 手";
         let moveList = "";
         for (let i = 0; i < l.san.length; i++) {
           const fen = l.frames[i][0].split(" ");
@@ -1671,6 +2084,7 @@
         }
         try {
           cap = await (await fetch("/api/info", { cache: "no-store" })).json();
+          dial.value = String(cap.brilliance_risk ?? 0);
           busy = false;
           await send([]);
         } catch {

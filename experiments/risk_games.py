@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import random
 import sys
@@ -14,7 +15,6 @@ from pathlib import Path
 from brilliantfish import arena, certified, player, practice, risk
 from brilliantfish.external import ExternalOpponent
 from brilliantfish.fetch import digest, write_json
-from brilliantfish.rules import Position
 from brilliantfish.teacher import Stockfish
 
 from .coverage_audit import fingerprint
@@ -22,7 +22,7 @@ from .temporary import assess
 
 LEVELS = (0, 3, 20)
 RATINGS = (500, 1500)
-SEEDS = range(14101, 14133)
+SEEDS = range(16101, 16165)
 CHECKPOINT = "ba14208b2992d85502f5fb501934abf6aaaeb355e9f3fdf90e326911f562524f"
 
 
@@ -87,8 +87,8 @@ def command(checkpoint, rating):
     ]
 
 
-def play_game(level, rating, seed, color, opponent):
-    group = arena._group(arena.OPENINGS[0], f"maia3-5m-{rating}", seed, 200)
+def play_game(level, rating, seed, color, opponent, opening=arena.OPENINGS[0]):
+    group = arena._group(opening, f"maia3-5m-{rating}", seed, 200)
     trace = []
 
     def select(pos):
@@ -104,7 +104,7 @@ def play_game(level, rating, seed, color, opponent):
         return decision["move"]
 
     row = arena._play(
-        group, "style" if level else "control", color, Position(), select, opponent
+        group, "style" if level else "control", color, opening.position(), select, opponent
     )
     row.update(level=level, trace=trace)
     validate(row)
@@ -112,16 +112,41 @@ def play_game(level, rating, seed, color, opponent):
 
 
 def validate(row):
+    risk.validate_risk(row["level"])
+    if row["variant"] != ("style" if row["level"] else "control"):
+        raise ValueError("risk level does not match variant")
     if row["reason"] in {"timeout", "illegal_move", "selector_error"}:
         raise ValueError(f"invalid game: {row['reason']} {row['detail']}")
     for (pos, move), note in zip(arena.decisions(row), row["trace"], strict=True):
         detail = note.get("risk")
         if note["move"] != move or bool(detail) != bool(row["level"]):
             raise ValueError("missing decision trace")
+        extra = detail["nodes"] if detail else 0
+        if not 0 <= extra <= risk.EXTRA_NODES or not 0 < note["nodes"] - extra <= 6000:
+            raise ValueError("unexpected search size")
         if not detail:
+            if note["reason"] == "risk_offer":
+                raise ValueError("zero cap must preserve the base move")
             continue
-        if detail["budget_pp"] != row["level"] or note["nodes"] > 6000 + risk.EXTRA_NODES:
-            raise ValueError("unexpected risk cap or search size")
+        if detail["budget_pp"] != row["level"]:
+            raise ValueError("unexpected risk cap")
+        if detail["status"] in ("selected", "over_budget"):
+            series = detail["comparisons"]
+            if [p["depth"] for p in series] != [2, 3, 4]:
+                raise ValueError("incomplete comparison")
+            prices = [risk.Price(p["depth"], p["base_cp"], p["offer_cp"]) for p in series]
+            worst = max(prices, key=lambda p: (p.difference, p.depth))
+            cost = max(0.0, worst.difference)
+            if (
+                [p.as_dict() for p in prices] != series
+                or any(detail.get(k) != v for k, v in worst.as_dict().items())
+                or detail["required_pp"] != max(1, math.ceil(cost))
+                or (detail["status"] == "selected") != (cost <= row["level"])
+                or detail["offer_move"] == detail["base_move"]
+                or detail["offer_move"] not in pos.legal
+                or (detail["status"] == "over_budget" and detail["base_move"] != move)
+            ):
+                raise ValueError("inconsistent risk comparison")
         if detail["status"] == "selected":
             if (
                 detail["offer_move"] != move
@@ -177,8 +202,11 @@ def first_change(baseline, experiment):
     if baseline["moves"] == experiment["moves"]:
         return False
     first = next(
-        i for i, (a, b) in enumerate(zip(baseline["moves"], experiment["moves"])) if a != b
+        (i for i, (a, b) in enumerate(zip(baseline["moves"], experiment["moves"])) if a != b),
+        None,
     )
+    if first is None:
+        raise ValueError("one game stopped earlier on the same line")
     if (
         "wb"[first % 2] != experiment["color"]
         or experiment["trace"][first // 2].get("risk", {}).get("base_move")
@@ -192,6 +220,8 @@ def first_change(baseline, experiment):
 def review(folder, cfg, sf):
     metrics = {(r, limit): Counter() for r in RATINGS for limit in LEVELS}
     audits = {}
+    transitions = {(r, limit): Counter() for r in RATINGS for limit in LEVELS}
+    outcome = {1: "win", 0.5: "draw", 0: "loss", None: "unresolved"}
     hashes = []
     for rating, table in groups(folder, fingerprint(cfg)):
         for c in "wb":
@@ -203,7 +233,10 @@ def review(folder, cfg, sf):
                 m.update(
                     games=1, decisions=row["decisions"], changed=int(first_change(base, row))
                 )
-                m[{1: "win", 0.5: "draw", 0: "loss", None: "unresolved"}[row["score"]]] += 1
+                m[outcome[row["score"]]] += 1
+                if row["moves"] != base["moves"]:
+                    pair = outcome[base["score"]] + "_to_" + outcome[row["score"]]
+                    transitions[rating, level][pair] += 1
                 count = strict = 0
                 for (pos, mv), note in zip(arena.decisions(row), row["trace"], strict=True):
                     if note["reason"] != "risk_offer":
@@ -232,6 +265,10 @@ def review(folder, cfg, sf):
         results={
             str(r): {str(limit): dict(metrics[r, limit]) for limit in LEVELS} for r in RATINGS
         },
+        changed_game_outcomes={
+            str(r): {str(limit): dict(transitions[r, limit]) for limit in LEVELS}
+            for r in RATINGS
+        },
     )
     write_json(folder / "summary.json", out)
     print(json.dumps(out["results"], indent=2))
@@ -247,7 +284,7 @@ def main():
     if not args.stockfish:
         parser.error("supply the offline Stockfish reviewer")
     cfg = inputs(args.runs, args.checkpoint)
-    folder = args.runs / "win-risk/games"
+    folder = args.runs / "win-risk/confirmation"
     jobs = [
         (folder, args.checkpoint, fingerprint(cfg), rating, seed)
         for seed in SEEDS
