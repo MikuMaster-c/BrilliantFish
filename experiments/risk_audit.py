@@ -26,7 +26,13 @@ from .coverage_audit import fingerprint
 from .temporary import assess
 
 LEVELS = (0, 1, 3, 5, 10, 20)
-PANELS = {"development": "2026-02", "check": "2026-03"}
+PANELS = {
+    "development": "2026-02",
+    "check": "2026-03",
+    "august": "2026-08",
+    "september": "2026-09",
+}
+FIRST_SELECTOR = "740cacb4bd86802055892dc026fb255a4a81a8d76b99d0755550c4750acc71e6"
 COUNTS = {"natural": 2048, "offer": 1024}
 APRIL = "75346a3bedd5434d4d5b56a1d2a906e0ce8bcb46c092a7dc39e7755cc1a7eccd"
 
@@ -35,8 +41,10 @@ def prepare(runs, name):
     folder = runs / "win-risk"
     groups, keys, _ = curve_data.exclusions(runs)
     extra = [curve_data.checked(runs / "curve/panel.jsonl", APRIL)]
-    if name == "check":
-        prior = folder / "development/panel.jsonl"
+    for earlier in PANELS:
+        if earlier == name:
+            break
+        prior = folder / earlier / "panel.jsonl"
         extra.append(
             curve_data.checked(
                 prior, json.loads(prior.with_suffix(".json").read_bytes())["sha256"]
@@ -131,8 +139,12 @@ def inputs(runs, name):
     file = directory / "panel.jsonl"
     info = json.loads(file.with_suffix(".json").read_bytes())
     student = runs / "pilot/student"
+    selector = fingerprint(Path(risk.__file__).read_text("utf-8"))
+    # Keep both frozen versions side by side on identical positions. An update
+    # must not silently replace the observations that motivated it.
+    destination = directory if selector == FIRST_SELECTOR else directory / "recovery"
     return (
-        directory,
+        destination,
         list(read(curve_data.checked(file, info["sha256"]))),
         student,
         dict(
@@ -141,7 +153,7 @@ def inputs(runs, name):
             ranker_sha256=digest(student / "ranker.json"),
             calibration_sha256=digest(runs / "win-risk/calibration.json"),
             auxiliary_sha256=digest(runs / "win-risk/auxiliary.json"),
-            selector_sha256=fingerprint(Path(risk.__file__).read_text("utf-8")),
+            selector_sha256=selector,
             nodes=6000,
             depth=2,
             extra=risk.EXTRA_NODES,
