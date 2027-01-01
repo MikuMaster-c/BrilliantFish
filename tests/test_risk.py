@@ -78,8 +78,8 @@ def test_same_position_all_prices(fen, original, alternative, minimum, loss, lin
     move = panel.candidates[0].move
     search = _Search(6000, None, None)
     exact, _ = risk._line(search, pos, move, 2)
-    assert risk._viable(search, pos, move, exact + 225) == exact
-    assert risk._viable(search, pos, move, exact + 226) is None
+    assert risk._viable(search, pos, move, exact + 300) == exact
+    assert risk._viable(search, pos, move, exact + 301) is None
 
 
 def test_hard_cap_uses_unrounded_price_and_fixed_priority():
@@ -169,10 +169,27 @@ def test_danger_and_uncompensated_losses():
     pos = Position().play("f2f3").play("e7e5")
     assert risk._viable(search, pos, "g2g4", -200) is None
     assert search.nodes == 0
-    assert risk._counterplay(Position(BLACK), ("f6d5", "g5d8", "d5e3"))
+    # The knight gives check but the line must actually recover the queen.
+    assert not risk._counterplay(Position(BLACK), ("f6d5", "g5d8", "d5e3"))
+    assert risk._counterplay(Position(BLACK), ("f6d5", "g5d8", "d5e3", "f1g1", "e3d1"))
     loose = Position().play("e2e4").play("e7e5")
     assert not risk._counterplay(Position(BLACK), ("f6d5", "g5d8", "e8g8"))
     assert risk._plan(search, loose, "g1f3") is None
     assert risk._repeat_or_draw(Position(), ("g1f3", "g8f6", "f3g1", "f6g8"))
     drawn = Position("8/8/2k5/8/8/8/R7/K7 w - - 99 75")
     assert risk._viable(search, drawn, "a2b2", 0) is None
+
+
+def test_high_cap_can_afford_a_delayed_fork_without_disabling_the_price():
+    pos = Position()
+    for move in "e2e4 e7e5 g1f3 b8c6 b1c3 g8f6 f1c4".split():
+        pos = pos.play(move)
+    base = choose(pos, nodes=6000)
+    panel = risk.compare_offers(pos, base)
+    assert panel.pick(pos, 15)[0].move == base.move == "d7d6"
+    pick, info = panel.pick(pos, 16)
+    assert pick.move == "f6e4"
+    assert info["required_pp"] == 16 and info["loss_pp"] == 15.9132
+    assert info["acceptance"] == "Nxe4" and info["follow"] == "d5"
+    assert info["comparisons"][0]["offer_cp"] < -150
+    assert info["comparisons"][-1]["offer_cp"] > info["comparisons"][-1]["base_cp"]

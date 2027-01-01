@@ -147,32 +147,34 @@ def _line(search: _Search, pos: Position, move: str, depth: int):
 
 
 def _counterplay(pos: Position, pv: tuple[str, ...]) -> bool:
-    """Look for a check, promotion or material recovery after the offer is taken."""
+    """After acceptance, require recovery at the end of the line, or an actual mate."""
+    if len(pv) < 3:
+        return False
     balance = 0
     for i, move in enumerate(pv):
         balance += _gain(pos, move) * (-1 if i % 2 else 1)
         pos = pos.play(move)
-        if i >= 2 and i % 2 == 0 and (pos.in_check or len(move) == 5 or balance >= -1):
-            return True
-    return False
+        if pos.repetitions > 1 or pos.outcome() == "1/2-1/2":
+            return False
+    if pos.outcome():
+        return len(pv) % 2 == 1  # The last move was ours.
+    return balance >= -1
 
 
 def _plan(search: _Search, pos: Position, move: str):
-    """Obtain a concrete answer to the most challenging credible acceptance."""
+    """Check all credible acceptances and show the most challenging one."""
     after = pos.play(move)
     replies = []
     for o in offers(pos, move):
         if not o.credible or o.local_loss < 2:
             continue
         score, tail = search.visit(after.play(o.reply), _DEPTH - 2, 2, -_INF, _INF)
-        if not tail:
+        if not tail or not _counterplay(pos, (move, o.reply, *tail)):
             return None
         replies.append((score, o.reply, tail, o.victim))
     if not replies:
         return None
     _, reply, line, victim = min(replies)
-    if _repeat_or_draw(after, (reply, *line)) or not _counterplay(pos, (move, reply, *line)):
-        return None
     return reply, line[0], victim
 
 
@@ -195,7 +197,7 @@ def _viable(search: _Search, pos: Position, move: str, shallow: int) -> int | No
             return None
     # Fail-high scores reject the offer. Only a score strictly inside the
     # window reaches pricing, so a bound never becomes a win probability.
-    floor = max(-150, shallow - 225)
+    floor = max(-300, shallow - 300)
     child, reply = search.visit(after, 1, 1, -_INF, 1 - floor)
     if not floor <= -child < MATE_THRESHOLD or _repeat_or_draw(after, reply):
         return None
@@ -252,6 +254,15 @@ def compare_offers(
             fast = _viable(search, pos, move, shallow)
             if fast is None:
                 continue
+            # A central pawn fork can look down a piece until the fourth ply.
+            # Only admit these outlying shallow lines if the deeper comparison
+            # recovers almost the full value. The win cap still uses all plies.
+            extended = fast < max(-150, shallow - 225)
+            if extended and Price(2, shallow, fast).difference > MAX_RISK:
+                continue
+            plan = _plan(search, pos, move)
+            if not plan:
+                continue
             if original_cp is None:
                 original_cp, original_pv = _line(search, pos, base.move, _DEPTH)
                 if (
@@ -264,11 +275,9 @@ def compare_offers(
             if (
                 abs(cp) >= MATE_THRESHOLD
                 or cp < max(-120, original_cp - 225)
+                or (extended and cp < max(-70, original_cp - 35))
                 or _repeat_or_draw(pos, line)
             ):
-                continue
-            plan = _plan(search, pos, move)
-            if not plan:
                 continue
             if middle is None:
                 middle = base.cp if base.depth == 3 else _line(search, pos, base.move, 3)[0]
