@@ -315,3 +315,19 @@ def test_risk_cannot_replace_a_proved_mate_or_its_followup(server):
     assert next_move["decision"]["reason"] == "proof_continuation"
     assert next_move["decision"]["move"] == "f3h3"
     assert next_move["decision"]["nodes"] == 0
+
+
+def test_prepared_opening_requires_a_book_and_prices_the_target(server):
+    prefix = "e2e4 e7e5 g1f3 b8c6 b1c3 g8f6 f1c4".split()
+    options = dict(moves=prefix, human="w", play=True, mode="prepare")
+    assert _post(server, options)[0] == 400
+    server.book = practice.Repertoire(
+        [dict(history=prefix, base="d7d6", move="f6e4", kind="target")]
+    )
+    normal = _turn(server, **(options | {"mode": "opening"}), brilliance_risk=1)
+    assert normal["decision"]["reason"] == "book_target"
+    below = _turn(server, **options, brilliance_risk=15)
+    above = _turn(server, **options, brilliance_risk=16)
+    assert below["san"][-1] == "d6" and below["decision"]["risk"]["required_pp"] == 16
+    assert above["san"][-1] == "Nxe4" and above["decision"]["reason"] == "risk_offer"
+    assert _turn(server, **options)["san"][-1] == "d6"

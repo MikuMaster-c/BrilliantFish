@@ -7,8 +7,8 @@ import re
 import tomllib
 from pathlib import Path
 
-from brilliantfish import __version__, risk
-from experiments import risk_report, risk_studies
+from brilliantfish import __version__, practice, risk
+from experiments import risk_games, risk_report, risk_studies
 from experiments.coverage_audit import fingerprint
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -33,6 +33,10 @@ def test_local_handbook_links():
         ROOT / "docs/model-card.md",
         ROOT / "docs/research/cpu-results.md",
         ROOT / "docs/research/reproduce.md",
+        ROOT / "docs/research/brilliance-risk.md",
+        ROOT / "docs/research/reproduce-risk.md",
+        ROOT / "docs/research/brilliance-risk-plan.md",
+        ROOT / "docs/research/brilliance-recovery-plan.md",
     ):
         for url in re.findall(r"\]\(([^)]+)\)", file.read_text(encoding="utf-8")):
             if url.startswith(("https://", "#")):
@@ -168,3 +172,47 @@ def test_public_pairs_and_teaching_thresholds():
         for branch in record["examples"].values():
             assert sum(branch["below"].values()) == sum(branch["above"].values()) == 16
             assert branch["reactions"]["took"] == branch["reactions"]["played_follow"]
+
+
+def test_current_board_matches_published_games_and_paired_defenses():
+    r = json.loads((ROOT / "docs/results/brilliance-risk.json").read_bytes())
+    checks = r["live_verification"]
+    assert checks.keys() == {"confirmation", "studies", "preparation"}
+    for suite, stage, n, decisions in [
+        ("confirmation", r["standard"]["defence"], 768, 23364),
+        ("studies", r["practice"], 320, 8372),
+        ("preparation", r["prepared"]["16"], 1152, 34778),
+    ]:
+        v = checks[suite]
+        assert v["games"] == n and v["decisions"] == decisions
+        assert v["rows"] == stage["rows"]
+        assert v["programs"]["brilliantfish.risk"] == risk_report.DEFENCE
+        assert v["programs"]["brilliantfish.practice"] == fingerprint(
+            Path(practice.__file__).read_text("utf8")
+        )
+        assert bool(v["setup"]) == (suite == "preparation")
+    assert r["prepared_overlap"] == {
+        "won_with_both": {"500": {"0": 0, "3": 0, "20": 4}, "1500": {"0": 0, "3": 0, "20": 13}},
+        "distinct_strict_positions": 3,
+    }
+    for d, review in r["prepared"].items():
+        assert review["rows"] == checks["preparation"]["rows"] and review["depth"] == int(d)
+        assert review["config"]["opening_sha256"] == risk_games.BOOK
+        assert review["config"]["base"] == "prepare"
+        for rating, expected in [("500", [191, 191, 191]), ("1500", [141, 142, 149])]:
+            results = review["results"][rating]
+            assert [results[str(x)]["win"] for x in risk_games.LEVELS] == expected
+            for cap, v in results.items():
+                assert (
+                    v["games"]
+                    == sum(v.get(x, 0) for x in ("win", "draw", "loss", "unresolved"))
+                    == 192
+                )
+                assert (
+                    v["won_with_strict"] == r["prepared_overlap"]["won_with_both"][rating][cap]
+                )
+            assert (
+                sum(review["changed_game_outcomes"][rating]["20"].values())
+                == results["20"]["changed"]
+            )
+        assert review["changed_game_outcomes"]["1500"]["20"]["win_to_loss"] == 1

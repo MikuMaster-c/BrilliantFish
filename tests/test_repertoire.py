@@ -83,6 +83,9 @@ def test_explicit_practice_only():
     override = _turn(args, None, proof, book)
     assert override["moves"] == [target] and override["decision"]["reason"] == "book_setup"
     assert override["decision"]["depth"] == 0
+    assert (
+        _turn(args | {"mode": "prepare", "brilliance_risk": 20}, None, proof, book) == override
+    )
 
 
 def test_practice_proof_modes_share_the_same_repetition_check():
@@ -92,10 +95,42 @@ def test_practice_proof_modes_share_the_same_repetition_check():
         _turn({**args, "mode": mode}, None, ProofPlayer("forcing"), Repertoire(EXAMPLE))[
             "decision"
         ]
-        for mode in ("control", "proof", "opening")
+        for mode in ("control", "proof", "opening", "prepare")
     ]
     assert turns[0]["move"] == "e4f4"
-    assert turns[1] == turns[2]
+    assert turns[1] == turns[2] == turns[3]
     assert turns[1]["move"] == "c8f5"
     assert turns[1]["reason"] == "conversion"
     assert 0 < turns[1]["nodes"] <= 24000
+
+
+def test_preparation_keeps_setup_but_the_slider_decides_the_sacrifice():
+    moves = "e2e4 e7e5 g1f3 b8c6 b1c3 g8f6 f1c4".split()
+    base = dict(moves=moves, human="w", mode="prepare", play=True)
+    proof = ProofPlayer("forcing")
+    with pytest.raises(ValueError, match="repertoire"):
+        _turn(base, None, proof)
+    book = Repertoire(
+        [
+            dict(history=moves, base="d7d6", move="f6e4", kind="target"),
+            # This test deliberately disagrees with the live d5 continuation.
+            dict(history=[*moves, "f6e4", "c3e4"], base="d7d5", move="d7d6", kind="follow"),
+        ]
+    )
+
+    def decide(**changes):
+        return _turn(base | changes, None, proof, book)["decision"]
+
+    assert decide(mode="opening")["reason"] == "book_target"
+    assert decide()["move"] == "d7d6"
+    below = decide(brilliance_risk=15)
+    above = decide(brilliance_risk=16)
+    assert below["move"] == "d7d6" and below["risk"]["status"] == "over_budget"
+    assert above["move"] == "f6e4" and above["reason"] == "risk_offer"
+    assert above["risk"]["comparisons"] == below["risk"]["comparisons"]
+    after = [*moves, "f6e4", "c3e4"]
+    assert decide(moves=after, mode="opening")["reason"] == "book_follow"
+    assert decide(moves=after, brilliance_risk=16)["move"] == "d7d5"
+    assert decide(moves=after, brilliance_risk=16) == decide(
+        moves=after, brilliance_risk=16, mode="proof"
+    )

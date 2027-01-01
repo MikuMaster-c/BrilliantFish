@@ -3839,5 +3839,345 @@
       "decisions": 8372,
       "checked_prefix": 8334
     }
+  },
+  "prepared": {
+    "16": {
+      "config": {
+        "programs": {
+          "brilliantfish.practice": "45ccdf671dec191a492c1bf5d86b5dbea6105be6ec87d6de1af20828fa68e18c",
+          "brilliantfish.risk": "78431f13b6110c970cc2bd42b1a897e02ba6d607dca59c5b8cf57154e98bde14",
+          "brilliantfish.certified": "e5204761f43f9d3107e75c92f7133e6ad27864a52b62f0bc3678936f7a37597d",
+          "brilliantfish.player": "b09f828fe20aa21f4683d18487a51116afad3a526acc73798c0700753b5ddc51",
+          "brilliantfish.arena": "1c28f1b9233e7d777b548d8a15cc992eab934b8491824d00844a3551fdb1c88c",
+          "brilliantfish.conversion": "219f58e794b8e1c8829a445cdaa4773de467f451937a78f7ba1da8452e92756f",
+          "brilliantfish.repertoire": "3517f59ecfa2028604997ed88333fc6e71f2e1dac2093889cdb336c6071f4536"
+        },
+        "weights": "17b26b5792c6355f20850fea234684c8a640643cfc86f4ebc983fbfaab996c84",
+        "ranker": "441e885d3cf3a3aa6be7ae9cbf253fd615e63bc59cb18d1ff8ec75e0eb19c74e",
+        "opponent": "ba14208b2992d85502f5fb501934abf6aaaeb355e9f3fdf90e326911f562524f",
+        "seed_range": [
+          18101,
+          18196
+        ],
+        "levels": [
+          0,
+          3,
+          20
+        ],
+        "ratings": [
+          500,
+          1500
+        ],
+        "base": "prepare",
+        "opening_sha256": "082804427e49a9a1835ba5be3568db100581d98d94057529f91459cfe473b002",
+        "max_plies": 200,
+        "start": "standard",
+        "depth": 2,
+        "base_nodes": 6000,
+        "extra_nodes": 24000
+      },
+      "rows": "e2be48cb7b49a4e27878c4e183f60b2651f4413bfa94d1c0094f6ed5b1b4ab26",
+      "distinct_switches": 23,
+      "judge": "Stockfish 19",
+      "engine_sha256": "45bc8e4969147db9c2eb533810637994619bff0eacc81ccfd9854394901bcbd0",
+      "depth": 16,
+      "results": {
+        "500": {
+          "0": {
+            "games": 192,
+            "decisions": 3880,
+            "changed": 0,
+            "win": 191,
+            "switches": 0,
+            "strict": 0,
+            "won_with_strict": 0,
+            "loss": 1,
+            "distinct_strict_positions": 0
+          },
+          "3": {
+            "games": 192,
+            "decisions": 3879,
+            "changed": 2,
+            "win": 191,
+            "switches": 2,
+            "strict": 0,
+            "won_with_strict": 0,
+            "outside_guard": 2,
+            "loss": 1,
+            "distinct_strict_positions": 0
+          },
+          "20": {
+            "games": 192,
+            "decisions": 3824,
+            "changed": 18,
+            "win": 191,
+            "switches": 20,
+            "strict": 4,
+            "won_with_strict": 4,
+            "outside_guard": 7,
+            "loss": 1,
+            "distinct_strict_positions": 1
+          }
+        },
+        "1500": {
+          "0": {
+            "games": 192,
+            "decisions": 7821,
+            "changed": 0,
+            "win": 141,
+            "switches": 0,
+            "strict": 0,
+            "won_with_strict": 0,
+            "loss": 38,
+            "draw": 13,
+            "distinct_strict_positions": 0
+          },
+          "3": {
+            "games": 192,
+            "decisions": 7822,
+            "changed": 2,
+            "win": 142,
+            "switches": 2,
+            "strict": 0,
+            "won_with_strict": 0,
+            "loss": 38,
+            "draw": 12,
+            "outside_guard": 1,
+            "distinct_strict_positions": 0
+          },
+          "20": {
+            "games": 192,
+            "decisions": 7552,
+            "changed": 23,
+            "win": 149,
+            "switches": 23,
+            "strict": 13,
+            "won_with_strict": 13,
+            "loss": 33,
+            "draw": 10,
+            "outside_guard": 6,
+            "distinct_strict_positions": 3
+          }
+        }
+      },
+      "changed_game_outcomes": {
+        "500": {
+          "0": {},
+          "3": {
+            "win_to_win": 2
+          },
+          "20": {
+            "win_to_win": 18
+          }
+        },
+        "1500": {
+          "0": {},
+          "3": {
+            "draw_to_win": 1,
+            "win_to_win": 1
+          },
+          "20": {
+            "draw_to_win": 3,
+            "win_to_win": 13,
+            "loss_to_win": 6,
+            "win_to_loss": 1
+          }
+        }
+      }
+    },
+    "20": {
+      "config": {
+        "programs": {
+          "brilliantfish.practice": "45ccdf671dec191a492c1bf5d86b5dbea6105be6ec87d6de1af20828fa68e18c",
+          "brilliantfish.risk": "78431f13b6110c970cc2bd42b1a897e02ba6d607dca59c5b8cf57154e98bde14",
+          "brilliantfish.certified": "e5204761f43f9d3107e75c92f7133e6ad27864a52b62f0bc3678936f7a37597d",
+          "brilliantfish.player": "b09f828fe20aa21f4683d18487a51116afad3a526acc73798c0700753b5ddc51",
+          "brilliantfish.arena": "1c28f1b9233e7d777b548d8a15cc992eab934b8491824d00844a3551fdb1c88c",
+          "brilliantfish.conversion": "219f58e794b8e1c8829a445cdaa4773de467f451937a78f7ba1da8452e92756f",
+          "brilliantfish.repertoire": "3517f59ecfa2028604997ed88333fc6e71f2e1dac2093889cdb336c6071f4536"
+        },
+        "weights": "17b26b5792c6355f20850fea234684c8a640643cfc86f4ebc983fbfaab996c84",
+        "ranker": "441e885d3cf3a3aa6be7ae9cbf253fd615e63bc59cb18d1ff8ec75e0eb19c74e",
+        "opponent": "ba14208b2992d85502f5fb501934abf6aaaeb355e9f3fdf90e326911f562524f",
+        "seed_range": [
+          18101,
+          18196
+        ],
+        "levels": [
+          0,
+          3,
+          20
+        ],
+        "ratings": [
+          500,
+          1500
+        ],
+        "base": "prepare",
+        "opening_sha256": "082804427e49a9a1835ba5be3568db100581d98d94057529f91459cfe473b002",
+        "max_plies": 200,
+        "start": "standard",
+        "depth": 2,
+        "base_nodes": 6000,
+        "extra_nodes": 24000
+      },
+      "rows": "e2be48cb7b49a4e27878c4e183f60b2651f4413bfa94d1c0094f6ed5b1b4ab26",
+      "distinct_switches": 23,
+      "judge": "Stockfish 19",
+      "engine_sha256": "45bc8e4969147db9c2eb533810637994619bff0eacc81ccfd9854394901bcbd0",
+      "depth": 20,
+      "results": {
+        "500": {
+          "0": {
+            "games": 192,
+            "decisions": 3880,
+            "changed": 0,
+            "win": 191,
+            "switches": 0,
+            "strict": 0,
+            "won_with_strict": 0,
+            "loss": 1,
+            "distinct_strict_positions": 0
+          },
+          "3": {
+            "games": 192,
+            "decisions": 3879,
+            "changed": 2,
+            "win": 191,
+            "switches": 2,
+            "strict": 0,
+            "won_with_strict": 0,
+            "outside_guard": 2,
+            "loss": 1,
+            "distinct_strict_positions": 0
+          },
+          "20": {
+            "games": 192,
+            "decisions": 3824,
+            "changed": 18,
+            "win": 191,
+            "switches": 20,
+            "strict": 4,
+            "won_with_strict": 4,
+            "outside_guard": 7,
+            "loss": 1,
+            "distinct_strict_positions": 1
+          }
+        },
+        "1500": {
+          "0": {
+            "games": 192,
+            "decisions": 7821,
+            "changed": 0,
+            "win": 141,
+            "switches": 0,
+            "strict": 0,
+            "won_with_strict": 0,
+            "loss": 38,
+            "draw": 13,
+            "distinct_strict_positions": 0
+          },
+          "3": {
+            "games": 192,
+            "decisions": 7822,
+            "changed": 2,
+            "win": 142,
+            "switches": 2,
+            "strict": 0,
+            "won_with_strict": 0,
+            "loss": 38,
+            "draw": 12,
+            "outside_guard": 1,
+            "distinct_strict_positions": 0
+          },
+          "20": {
+            "games": 192,
+            "decisions": 7552,
+            "changed": 23,
+            "win": 149,
+            "switches": 23,
+            "strict": 13,
+            "won_with_strict": 13,
+            "loss": 33,
+            "draw": 10,
+            "outside_guard": 5,
+            "distinct_strict_positions": 3
+          }
+        }
+      },
+      "changed_game_outcomes": {
+        "500": {
+          "0": {},
+          "3": {
+            "win_to_win": 2
+          },
+          "20": {
+            "win_to_win": 18
+          }
+        },
+        "1500": {
+          "0": {},
+          "3": {
+            "draw_to_win": 1,
+            "win_to_win": 1
+          },
+          "20": {
+            "draw_to_win": 3,
+            "win_to_win": 13,
+            "loss_to_win": 6,
+            "win_to_loss": 1
+          }
+        }
+      }
+    }
+  },
+  "prepared_overlap": {
+    "won_with_both": {
+      "500": {
+        "0": 0,
+        "3": 0,
+        "20": 4
+      },
+      "1500": {
+        "0": 0,
+        "3": 0,
+        "20": 13
+      }
+    },
+    "distinct_strict_positions": 3
+  },
+  "live_verification": {
+    "confirmation": {
+      "rows": "d920532a45bfe604e3dba1a5509a153e5d5d539469b3c703266b052bb4b47157",
+      "programs": {
+        "brilliantfish.practice": "45ccdf671dec191a492c1bf5d86b5dbea6105be6ec87d6de1af20828fa68e18c",
+        "brilliantfish.risk": "78431f13b6110c970cc2bd42b1a897e02ba6d607dca59c5b8cf57154e98bde14"
+      },
+      "games": 768,
+      "decisions": 23364,
+      "switches": 13,
+      "setup": 0
+    },
+    "studies": {
+      "rows": "b41ea1511ee6ba3e090cdab268db5f4d18ee7cb5896d471d495ab1680d2c3e1c",
+      "programs": {
+        "brilliantfish.practice": "45ccdf671dec191a492c1bf5d86b5dbea6105be6ec87d6de1af20828fa68e18c",
+        "brilliantfish.risk": "78431f13b6110c970cc2bd42b1a897e02ba6d607dca59c5b8cf57154e98bde14"
+      },
+      "games": 320,
+      "decisions": 8372,
+      "switches": 168,
+      "setup": 0
+    },
+    "preparation": {
+      "rows": "e2be48cb7b49a4e27878c4e183f60b2651f4413bfa94d1c0094f6ed5b1b4ab26",
+      "programs": {
+        "brilliantfish.practice": "45ccdf671dec191a492c1bf5d86b5dbea6105be6ec87d6de1af20828fa68e18c",
+        "brilliantfish.risk": "78431f13b6110c970cc2bd42b1a897e02ba6d607dca59c5b8cf57154e98bde14"
+      },
+      "games": 1152,
+      "decisions": 34778,
+      "switches": 47,
+      "setup": 1443
+    }
   }
 }

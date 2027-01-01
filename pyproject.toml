@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "brilliantfish"
-version = "0.1.0"
-description = "An offline chess lab for finding sound sacrifices without giving up the win"
+version = "0.2.0"
+description = "An offline chess engine with a per-move limit on estimated win probability loss for sacrifices"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 license = "LicenseRef-MITFC-1.0"

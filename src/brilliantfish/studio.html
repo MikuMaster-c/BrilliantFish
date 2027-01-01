@@ -390,10 +390,26 @@
         grid-template-columns: repeat(3, 1fr);
       }
       #sprint {
-        margin-top: 10px;
+        margin-top: 4px;
         font-size: 13px;
         width: 100%;
         min-height: 38px;
+      }
+      #prepare-option {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        min-height: 36px;
+        margin: 4px 0 0;
+        color: var(--green);
+        cursor: pointer;
+      }
+      #prepare-only {
+        width: 17px;
+        height: 17px;
+        margin: 0;
+        accent-color: var(--green);
+        cursor: pointer;
       }
       #modes button {
         padding-left: 3px;
@@ -462,13 +478,26 @@
         font-size: 14px;
         font-weight: 650;
       }
-      #risk-dial {
+      #risk-dial,
+      #preview-dial {
         display: block;
         width: 100%;
         height: 32px;
         margin: 0;
         cursor: pointer;
         accent-color: var(--green);
+      }
+      #preview-control {
+        margin: 14px 0 6px;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--green);
+      }
+      #preview-control button {
+        font-size: 13px;
+      }
+      #review:has(#preview-control:not([hidden])) #case-note {
+        min-height: 3lh;
       }
       #risk-dial:disabled {
         cursor: default;
@@ -556,7 +585,8 @@
         white-space: pre-line;
         font-variant-numeric: tabular-nums;
       }
-      #risk-dial:focus-visible {
+      #risk-dial:focus-visible,
+      #preview-dial:focus-visible {
         outline-offset: 0;
         border-radius: 6px;
         outline-width: 2px;
@@ -606,6 +636,19 @@
       .turn span {
         border-radius: 6px;
         padding-left: 5px;
+      }
+      .turn button {
+        color: var(--green);
+        text-decoration: underline dotted;
+        text-underline-offset: 4px;
+        min-width: 44px;
+        text-align: left;
+      }
+      .turn button.chosen {
+        text-decoration-style: solid;
+      }
+      .turn button:hover {
+        color: #855516;
       }
       .turn:nth-child(odd) {
         background: #f5f7f3;
@@ -950,11 +993,15 @@
         }
       }
       @media (max-width: 440px) {
-        #play.comparing .section:first-child .row {
+        #play .section:first-child .row {
           gap: 4px;
         }
-        #play.comparing #new {
+        #play #new {
           padding: 5px 10px;
+        }
+        #engine-state {
+          font-size: 12px;
+          letter-spacing: 0;
         }
         #risk-guide {
           padding: 17px;
@@ -1070,6 +1117,10 @@
             <p id="mode-note" class="muted">
               学生模型排序，自主搜索决定走法。开始对局后可通过新对局更换设置。
             </p>
+            <label id="prepare-option" hidden>
+              <input id="prepare-only" type="checkbox" aria-describedby="mode-note" />
+              用激进度决定是否弃马
+            </label>
             <button id="sprint" class="soft" hidden>直接从弃马局面练起</button>
             <div class="risk-control">
               <div class="row">
@@ -1125,6 +1176,24 @@
               <span id="verdict"></span>
             </div>
             <h2 id="case-title"></h2>
+            <div id="preview-control" hidden>
+              <div class="row">
+                <label for="preview-dial">!! 妙手激进度</label>
+                <output id="preview-output" for="preview-dial"></output>
+              </div>
+              <input
+                id="preview-dial"
+                type="range"
+                min="0"
+                max="20"
+                step="1"
+                aria-describedby="preview-hint"
+              />
+              <div class="row">
+                <span id="preview-hint" class="muted"></span>
+                <button id="preview-detail" class="ghost" aria-haspopup="dialog">查看估算</button>
+              </div>
+            </div>
             <p id="case-note"></p>
             <button id="switch-line" class="soft" hidden></button>
           </div>
@@ -1215,7 +1284,24 @@
         <div class="kicker">BrilliantFish · CPU 小试</div>
         <button class="icon close" aria-label="关闭"></button>
       </div>
-      <h2>5 盘弃马获胜，来自同一种双攻</h2>
+      <h2>激进度能增加多少弃子？</h2>
+      <p>
+        只让开局表准备前几手时，对 Maia-3 的 500 档试了 0、3、20 点，每组都是 191 胜 1 负。20 点组有
+        4 盘赢棋且多走出经两次深算都合格的弃子，全部来自同一局面。
+      </p>
+      <p class="desc">
+        同样的设置对 1500 档，20 点组有 13 盘赢棋且多走出合格弃子。两种档位合计只涉及 3
+        个局面。也有一盘放弃 Qg4 改走 Nxf7，从胜变负。
+      </p>
+      <p>
+        基础搜索从起点对 Maia-3 的两个档位各试 0、3、20 点，共 768 盘。3 点档多尝试 1 次弃子，20
+        点档多尝试 12 次。深度 16 的严格复核里，这 13 手都没有通过。
+      </p>
+      <p class="desc">
+        另挑了五道题演示滑块过门槛时如何改招。其中四手通过深度 16、20 的复核。引王出营的 Bxf7+
+        只是看起来漂亮，深算后损失较大。滑块限制每手的估算损失，实际仍可能输棋。
+      </p>
+      <h3>原版开局表让 5 盘胜局出现了同一种双攻</h3>
       <p>
         在 Maia-3 的 500 档确认赛里，两版各赢 192 盘。加上开局表后，赢棋且走出合格弃子的对局从 0
         盘增至 5 盘。它们只涉及两个局面，都靠弃马争取中心兵双攻。
@@ -1279,7 +1365,8 @@
       </p>
       <h3 id="extra-title" hidden>开局实验</h3>
       <p class="desc" id="extra-hint" hidden>
-        新对局先选「开局实验」，再选执色。你可以从第一手开始下，也可以直接练习防守弃马。开局库来自离线准备，局面不匹配时自动恢复自主搜索。重复局面还会再算一层。实验有风险，默认关闭。
+        新对局先选「开局实验」。勾选「用激进度决定是否弃马」后，开局表只负责准备着。点「试算是否弃马」，你执白时可以对比
+        15 与 16 点，执黑时对比 19 与 20 点。未勾选时按原版开局表走。
       </p>
       <h3>怎么读棋盘</h3>
       <p class="desc">
@@ -1478,10 +1565,52 @@
         "forkWhite": {"name":"中心双攻","moves":"e2e4 e7e5 g1f3 b8c6 b1c3 f8c5","reply":"c6e5"}
       };
       const dial = $("risk-dial");
+      const preparation = $("prepare-only");
+      const activeMode = () => (mode === "opening" && preparation.checked ? "prepare" : mode);
       let demo = null;
       let practiceStart = null;
+      // Only this tab's current line, including the setting used at each decision.
+      const pastRisks = new Map();
+      function rememberComparisons(previous) {
+        let keep = 0;
+        if (previous && !demo)
+          while (keep < previous.moves.length && previous.moves[keep] === game.moves[keep]) keep++;
+        for (const index of pastRisks.keys()) if (index >= keep) pastRisks.delete(index);
+        const detail = game.decision?.risk;
+        if (detail?.comparisons) pastRisks.set(game.moves.length - 1, detail);
+      }
+      function drawHistory() {
+        const turns = document.createDocumentFragment();
+        for (let i = 0; i < (game?.san.length || 0); i += 2) {
+          const row = document.createElement("div");
+          row.className = "turn";
+          const number = i / 2 + 1;
+          row.appendChild(document.createElement("span")).textContent = number + ".";
+          for (const index of [i, i + 1]) {
+            const cell = row.appendChild(document.createElement("span"));
+            const san = game.san[index] || "";
+            const detail = !busy && pastRisks.get(index);
+            if (!detail) {
+              cell.textContent = san;
+              continue;
+            }
+            const button = cell.appendChild(document.createElement("button"));
+            const label = number + (index % 2 ? "..." : ".") + san;
+            button.textContent = san;
+            button.title = label + " · 查看当时的胜率估算";
+            button.setAttribute("aria-label", button.title);
+            button.setAttribute("aria-haspopup", "dialog");
+            button.classList.toggle("chosen", detail.status === "selected");
+            button.onclick = () => explainRisk(detail, label);
+          }
+          turns.append(row);
+        }
+        const history = $("history");
+        history.replaceChildren(turns);
+        history.scrollTop = history.scrollHeight;
+      }
       function examples() {
-        const forks = mode !== "opening";
+        const forks = activeMode() !== "opening";
         if (human === "b") return forks && cap.model ? ["bishop", "forkWhite"] : ["bishop"];
         const options = cap.model ? ["queen"] : [];
         if (cap.learned || !cap.model) options.push("knight");
@@ -1537,13 +1666,13 @@
         }
         $("risk-note").textContent = note;
       }
-      function explainRisk(detail) {
+      function explainRisk(detail, label = "") {
         const rated = Boolean(detail?.comparisons);
         $("risk-evidence").hidden = !rated;
         if (rated) {
           const played = detail.status === "selected";
           $("risk-verdict").textContent =
-            "这手上限为 " +
+            (label ? label + " 当时的上限为 " : "这手上限为 ") +
             detail.budget_pp +
             " 个百分点。" +
             (played ? "引擎选择了 " + detail.offer_san : "弃子超出上限，保留 " + detail.base_san) +
@@ -1587,16 +1716,20 @@
           if (focused) dial.focus({ preventScroll: true });
         }
       };
-      $("risk-demo").onclick = () => {
-        if (busy || problem) return;
-        if (demo) return send([]);
-        if (game?.moves.length > (human === "b" ? 1 : 0)) return;
+      function startExample(preferred) {
         const list = $("risk-case");
         list.replaceChildren();
         for (const key of examples()) {
           list.add(new Option("同局对比 · " + practiceLines[key].name, key));
         }
+        if (preferred) list.value = preferred;
         loadExample(list.value);
+      }
+      $("risk-demo").onclick = () => {
+        if (busy || problem) return;
+        if (demo) return send([]);
+        if (game?.moves.length > (human === "b" ? 1 : 0)) return;
+        startExample();
       };
       $("risk-case").onchange = (event) => {
         if (demo && !busy) loadExample(event.target.value);
@@ -1689,7 +1822,12 @@
         $("status").textContent = status;
         $("instruction").textContent = msg;
         const playing = n > (human === "b" ? 1 : 0);
-        const label = { control: "基础搜索", proof: "弃子寻杀", opening: "开局实验" }[mode];
+        const label = {
+          control: "基础搜索",
+          proof: "弃子寻杀",
+          opening: "开局实验",
+          prepare: "自主弃马",
+        }[activeMode()];
         $("play").classList.toggle("in-game", playing);
         $("play").classList.toggle("comparing", Boolean(demo));
         $("risk-case").hidden = !demo || $("risk-case").options.length < 2;
@@ -1706,8 +1844,9 @@
               ? "模型为走法排序，本地搜索决定落子。"
               : "按棋子价值和位置搜索。";
         if (mode === "opening")
-          $("mode-note").textContent =
-            "按离线开局表争取弃马机会，重复局面可能多算一层。这个实验模式仍可能出错。";
+          $("mode-note").textContent = preparation.checked
+            ? "开局表只管准备，弃马和后续现场计算。"
+            : "预设路线会直接弃马，不受激进度限制。";
         const lock = busy || playing;
         dial.disabled = busy || problem || Boolean(ended);
         drawRisk();
@@ -1717,6 +1856,9 @@
         document.querySelector('[data-mode="opening"]').hidden = !cap.opening;
         $("extra-title").hidden = $("extra-hint").hidden = !cap.opening;
         $("sprint").hidden = !cap.opening || mode !== "opening" || n > (human === "b" ? 1 : 0);
+        $("prepare-option").hidden = $("sprint").hidden;
+        preparation.disabled = lock || problem;
+        $("sprint").textContent = preparation.checked ? "试算是否弃马" : "直接从弃马局面练起";
         $("sprint").disabled = busy || problem;
         for (const b of all("[data-side]")) {
           b.disabled = lock;
@@ -1731,28 +1873,22 @@
         $("new").disabled = busy;
         $("undo").disabled = busy || !game || Boolean(demo) || n <= (human === "w" ? 0 : 1);
         $("save").disabled = busy || !n;
-        $("ply-count").textContent = n ? Math.ceil(n / 2) + " 回合" : "尚未开始";
-        let history = "";
-        if (game)
-          for (let i = 0; i < game.san.length; i += 2) {
-            history +=
-              '<div class="turn"><span>' +
-              (i / 2 + 1) +
-              ".</span><span>" +
-              game.san[i] +
-              "</span><span>" +
-              (game.san[i + 1] || "") +
-              "</span></div>";
-          }
-        $("history").innerHTML = history;
-        $("history").scrollTop = $("history").scrollHeight;
+        const hint = !busy && pastRisks.size ? "点下划线看估算 · " : "";
+        $("ply-count").textContent = n ? hint + Math.ceil(n / 2) + " 回合" : "尚未开始";
+        drawHistory();
       }
       const tabId = standalone ? "" : crypto.randomUUID().replaceAll("-", "");
       async function request(moves, play) {
         const res = await fetch("/api/turn", {
           method: "POST",
           headers: { "Content-Type": "application/json", "X-Practice-Tab": tabId },
-          body: JSON.stringify({ human, mode, moves, play, brilliance_risk: budget() }),
+          body: JSON.stringify({
+            human,
+            mode: activeMode(),
+            moves,
+            play,
+            brilliance_risk: budget(),
+          }),
           cache: "no-store",
         });
         if (!res.ok) throw new Error("turn");
@@ -1784,6 +1920,7 @@
             if (demo) practiceStart = { key: demo, moves: game.moves };
             else if (!moves.length) practiceStart = null;
           }
+          rememberComparisons(saved);
         } catch {
           game = saved;
           demo = previousDemo;
@@ -1834,8 +1971,13 @@
           return loadExample(practiceStart.key, false);
         send(target);
       };
+      preparation.onchange = () => {
+        if (human === "b" && game?.moves.length === 1) send([]);
+        else drawLive();
+      };
       $("sprint").onclick = () => {
         if (busy || mode !== "opening" || !cap.opening) return;
+        if (preparation.checked) return startExample(human === "w" ? "forkBlack" : "forkWhite");
         const prefix =
           human === "w" ? "e2e4 e7e5 g1f3 b8c6 f1c4 g8f6 b1c3" : "e2e4 e7e5 g1f3 b8c6 b1c3 f8c5";
         send(prefix.split(" "), true);
@@ -1984,6 +2126,21 @@
       function line() {
         return story().lines[lineIndex];
       }
+      // A portable preview replays checked lines. It never starts a live search.
+      const previewDial = $("preview-dial");
+      function setPreview(n) {
+        previewDial.value = n;
+        lineIndex = Number(previewDial.value) >= story().risk.required_pp ? 1 : 0;
+        jump(1);
+      }
+      previewDial.oninput = () => setPreview(previewDial.value);
+      $("preview-detail").onclick = () => {
+        explainRisk({
+          ...story().risk,
+          budget_pp: Number(previewDial.value),
+          status: lineIndex ? "selected" : "over_budget",
+        });
+      };
       function jump(n) {
         step = Math.max(0, Math.min(n, line().moves.length));
         drawReview();
@@ -1994,6 +2151,10 @@
         step = 0;
         reviewFlip = story().fen.split(" ")[1] === "b";
         $("cases").value = String(n);
+        if (story().risk) {
+          reviewFlip = !reviewFlip;
+          return setPreview(story().risk.required_pp - 1);
+        }
         drawReview();
       }
       function drawReview() {
@@ -2033,8 +2194,27 @@
         $("switch-line").hidden = s.lines.length < 2;
         if (s.lines.length > 1)
           $("switch-line").textContent = "切换到「" + s.lines[1 - lineIndex].label + "」";
+        const r = s.risk;
+        $("preview-control").hidden = !r;
+        if (r) {
+          const threshold = r.required_pp;
+          const value = Number(previewDial.value);
+          const display = value ? value + " 个百分点" : "0 · 关闭";
+          $("preview-output").textContent = display;
+          previewDial.setAttribute("aria-valuetext", display);
+          $("preview-hint").textContent = "估损 " + cost(r) + " 点，" + threshold + " 点起可选";
+          $("case-title").textContent = lineIndex
+            ? r.offer_san + " · 预估胜率 " + percent(r.offer_win_pct)
+            : r.base_san + " · 预估胜率 " + percent(r.base_win_pct);
+          $("verdict").textContent = lineIndex ? s.tag : "保留原着";
+          $("verdict").classList.toggle("quiet", lineIndex && !s.passed);
+          $("switch-line").textContent = lineIndex
+            ? "调至 " + (threshold - 1) + " 点，回看 " + r.base_san
+            : "调至 " + threshold + " 点，试走 " + r.offer_san;
+        }
       }
       $("switch-line").onclick = () => {
+        if (story().risk) return setPreview(story().risk.required_pp - lineIndex);
         lineIndex = 1 - lineIndex;
         jump(0);
       };
@@ -2061,7 +2241,8 @@
         if (
           session !== "review" ||
           document.querySelector("dialog[open]") ||
-          document.activeElement.tagName === "SELECT"
+          document.activeElement.tagName === "SELECT" ||
+          document.activeElement === previewDial
         )
           return;
         if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
@@ -2081,6 +2262,11 @@
           $("connection").textContent = "离线复盘 · " + stories.length + " 个局面";
           document.title = "BrilliantFish · 关键局面复盘";
           changeSession("review");
+          if (story().risk) {
+            $("connection").textContent = "离线演示 · 预先计算";
+            document.title = "BrilliantFish · 妙手激进度演示";
+            selectReview(0);
+          }
           return;
         }
         try {

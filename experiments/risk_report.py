@@ -7,8 +7,9 @@ import json
 from collections import Counter
 from pathlib import Path
 
-from brilliantfish import risk
+from brilliantfish import arena, practice, risk
 from brilliantfish.fetch import digest, write_json
+from brilliantfish.prepare import canonical
 
 from . import risk_audit as audit
 from . import risk_games as games
@@ -151,13 +152,15 @@ def evaluate(folder, original, name, stage, data, teacher):
     return result, bases
 
 
-def check_games(folder, stage, common, teacher):
-    r = read(folder / "summary.json")
+def check_games(folder, stage, common, teacher, *, prepare=False, depth=16):
+    suffix = "" if depth == 16 else f"-d{depth}"
+    r = read(folder / f"summary{suffix}.json")
     cfg = r["config"]
     if (
         cfg["programs"]["brilliantfish.risk"] != SOURCES[stage][0]
         or cfg["opponent"] != games.CHECKPOINT
-        or cfg["base"] != "control"
+        or cfg["base"] != ("prepare" if prepare else "control")
+        or (prepare and cfg["opening_sha256"] != games.BOOK)
         or cfg["base_nodes"] != common["nodes"]
         or cfg["extra_nodes"] != common["extra"]
         or cfg["depth"] != common["depth"]
@@ -170,7 +173,16 @@ def check_games(folder, stage, common, teacher):
         raise ValueError("different match configuration")
     if cfg["start"] == "standard":
         n = (cfg["seed_range"][1] - cfg["seed_range"][0] + 1) * 2
-        if n != (64 if stage == "initial" else 128) or cfg["levels"] != list(games.LEVELS):
+        expected = (
+            games.PREP_SEEDS
+            if prepare
+            else (range(14101, 14133) if stage == "initial" else games.SEEDS)
+        )
+        if (
+            cfg["seed_range"] != [min(expected), max(expected)]
+            or cfg["levels"] != list(games.LEVELS)
+            or r["depth"] != depth
+        ):
             raise ValueError("different schedule")
         for rating in map(str, games.RATINGS):
             for cap in map(str, games.LEVELS):
@@ -180,6 +192,8 @@ def check_games(folder, stage, common, teacher):
                     or n != sum(v.get(k, 0) for k in ("win", "draw", "loss", "unresolved"))
                     or not 0 <= v["strict"] <= v["switches"]
                     or not 0 <= v["changed"] <= v["switches"]
+                    or not 0 <= v["won_with_strict"] <= min(v["strict"], v.get("win", 0))
+                    or (prepare and not 0 <= v["distinct_strict_positions"] <= v["strict"])
                     or (cap == "0" and v["switches"])
                 ):
                     raise ValueError("unexpected number of results or changes")
@@ -206,7 +220,7 @@ def check_games(folder, stage, common, teacher):
                     raise ValueError("missing study cases")
     else:
         raise ValueError("unexpected teaching schedule")
-    if stage == "defence":
+    if stage == "defence" and not prepare:
         extra = read(folder / "verified.json")
         if (
             extra["rows"] != r["rows"]
@@ -216,6 +230,62 @@ def check_games(folder, stage, common, teacher):
             raise ValueError("replay is not tied to the right pair")
         r["replay"] = extra
     return r
+
+
+def verify_live(folder, stats, games_expected):
+    live = read(folder / "live.json")
+    if (
+        live["programs"]["brilliantfish.risk"] != DEFENCE
+        or live["programs"]["brilliantfish.practice"]
+        != fingerprint(Path(practice.__file__).read_text("utf8"))
+        or live["rows"] != stats["rows"]
+        or live["games"] != games_expected
+    ):
+        raise ValueError("missing or outdated verification of the practice engine")
+    if stats["config"]["start"] == "standard":
+        totals = Counter()
+        for group in stats["results"].values():
+            for metrics in group.values():
+                totals.update(metrics)
+        if any(live[k] != totals[k] for k in ("games", "decisions", "switches")):
+            raise ValueError("different number of verified decisions")
+    elif live["decisions"] != stats["replay"]["decisions"]:
+        raise ValueError("different number of verified teaching decisions")
+    if bool(live["setup"]) != (stats["config"]["base"] == "prepare"):
+        raise ValueError("unexpected opening assistance")
+    return live
+
+
+def paired_reviews(folder, prepared):
+    """Count games winning with the same sacrifice approved at both depths."""
+    reviews = [read(folder / name) for name in ("review.json", "review-d20.json")]
+    if reviews[0].keys() != reviews[1].keys():
+        raise ValueError("unpaired opening reviews")
+    cfg = prepared["16"]["config"]
+    reached, positions = set(), set()
+    counts = {str(r): {str(n): 0 for n in games.LEVELS} for r in games.RATINGS}
+    for rating, table in games.groups(folder, fingerprint(cfg), prepare=True):
+        for row in table.values():
+            hit = False
+            for (pos, move), note in zip(arena.decisions(row), row["trace"], strict=True):
+                if note["reason"] != "risk_offer":
+                    continue
+                key = fingerprint([pos.moves, note["risk"]["base_move"], move])
+                reached.add(key)
+                if all(r[key]["strict"] == "sound_offer" for r in reviews):
+                    hit = True
+                    positions.add(canonical(pos))
+            if hit and row["score"] == 1:
+                counts[str(rating)][str(row["level"])] += 1
+    if reached != set(reviews[0]) or len(reached) != prepared["16"]["distinct_switches"]:
+        raise ValueError("missing depth review")
+    for rating, levels in counts.items():
+        for cap, count in levels.items():
+            if any(
+                count > v["results"][rating][cap]["won_with_strict"] for v in prepared.values()
+            ):
+                raise ValueError("unexpected cross-depth total")
+    return dict(won_with_both=counts, distinct_strict_positions=len(positions))
 
 
 def report(runs):
@@ -251,6 +321,22 @@ def report(runs):
         ]
     }
     teaching = check_games(folder / "studies" / DEFENCE, "defence", common, teacher)
+    prepared = {
+        str(depth): check_games(
+            folder / "preparation", "defence", common, teacher, prepare=True, depth=depth
+        )
+        for depth in (16, 20)
+    }
+    for key in ("config", "rows", "distinct_switches", "changed_game_outcomes"):
+        if prepared["16"][key] != prepared["20"][key]:
+            raise ValueError("different games between two reviews")
+    live = {
+        "confirmation": verify_live(
+            folder / "confirmation" / DEFENCE, standard["defence"], 768
+        ),
+        "studies": verify_live(folder / "studies" / DEFENCE, teaching, 320),
+        "preparation": verify_live(folder / "preparation", prepared["16"], 1152),
+    }
     return dict(
         protocol="brilliance-risk-0.2",
         teacher=dict(name="Stockfish 19", sha256=teacher),
@@ -259,6 +345,9 @@ def report(runs):
         panels=studies,
         standard=standard,
         practice=teaching,
+        prepared=prepared,
+        prepared_overlap=paired_reviews(folder / "preparation", prepared),
+        live_verification=live,
     )
 
 

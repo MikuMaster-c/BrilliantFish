@@ -77,11 +77,12 @@ def _turn(
     except ValueError as exc:
         raise _BadTurn(str(exc)) from exc
     moves, human, mode, play = data["moves"], data["human"], data["mode"], data["play"]
-    if mode == "opening" and book is None:
+    repertoire = mode in ("opening", "prepare")
+    if repertoire and book is None:
         raise _BadTurn("An opening repertoire is required.")
     if (
         human not in ("w", "b")
-        or mode not in ("control", "proof", "opening")
+        or (mode not in ("control", "proof") and not repertoire)
         or type(play) is not bool
     ):
         raise _BadTurn("Invalid side, mode or play flag.")
@@ -111,15 +112,19 @@ def _turn(
             raise _BadTurn("Game too long.")
         probes = 0
         entry = None
-        if mode in ("proof", "opening"):
+        if mode == "proof" or repertoire:
             trial = proof.decide(pos, model=model, depth=2, nodes=6000, shared_limit=True)
             choice, probes = trial.selected, trial.spent
             # Both variants in the paired confirmation share the repetition check.
             rescue = protect(pos, choice, model=model)
             choice = rescue.choice
             probes += rescue.extra_nodes
-            if mode == "opening" and book and not trial.certificate:
+            if repertoire and book and not trial.certificate:
                 entry = book.lookup(pos, choice)
+                # The optional preparation supplies only the opening moves. Price
+                # the sacrifice and search any response just like an unbooked turn.
+                if mode == "prepare" and entry and entry.kind != "setup":
+                    entry = None
         else:
             choice = choose(pos, model=model, style=False, depth=2, nodes=6000)
         detail = None

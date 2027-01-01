@@ -68,3 +68,34 @@ def test_risk_studies_are_playable_transpositions():
         reply = request | {"moves": [*result["moves"], example["reply"]]}
         outcome = practice._turn(reply, None, ProofPlayer("forcing"))
         assert outcome["san"][-1] == detail["follow"]
+
+
+def test_offline_slider_renders_real_priced_moves_without_the_weights():
+    from brilliantfish import practice
+    from experiments import risk_preview as preview
+
+    summary = json.loads(preview.SUMMARY.read_bytes())["practice"]["results"]
+    stories = []
+    with practice.make_server(None) as server:
+        for name, sample in preview.cases().items():
+            if name in ("queen", "forkWhite"):
+                continue
+            record = preview.record(name, sample, summary[name], server)
+            first, second = record["lines"]
+            price = record["risk"]
+            assert first["san"][0] == price["base_san"]
+            assert second["san"] == [price[k] for k in ("offer_san", "acceptance", "follow")]
+            assert record["passed"] == (name != "bishop")
+            for line in record["lines"]:
+                assert f'[FEN "{record["fen"]}"]' in line["pgn"]
+                assert len(line["frames"]) == len(line["moves"]) + 1
+                assert line["pgn"].endswith(" *\n\n")
+            stories.append(record)
+
+    page = files("brilliantfish").joinpath("studio.html").read_text("utf8")
+    result = preview.render(page, stories)
+    embedded, _ = json.JSONDecoder().raw_decode(result.partition("const BOOK = ")[2])
+    assert embedded == stories
+    assert 'id="preview-dial"' in result and 'id="terms"' in result
+    assert 'href="https://' not in result
+    assert (preview.ROOT / "LICENSE").read_text("utf8").splitlines()[0] in result
