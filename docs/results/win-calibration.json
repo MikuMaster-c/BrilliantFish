@@ -1,0 +1,206 @@
+{
+  "protocol": "win-risk-1",
+  "depth": 4,
+  "max_nodes_per_move": 24000,
+  "seed": 7719,
+  "archives": {
+    "2025-10": "f7236c318c93508ce2093a2e3cd4714a4e6237150947b97bc0f3d28406ac8a81",
+    "2025-11": "34547b36f0874bf8953945344289b02552080dfc3f69e41a57e70cc43d816c91",
+    "2025-12": "7675f1fe42db83466e5ddf095c0de4d1e0351ef6c7d3e4202def5c65109abb7a",
+    "2026-01": "a233aea9e46afad2fd41089782ac2e805810fb1a5219dd318074efdb75b92ba8"
+  },
+  "counts": {
+    "2025-10": {
+      "records": 25613,
+      "outside": 19739,
+      "unsupported": 167,
+      "used": 5357,
+      "terminal": 51,
+      "mate": 141,
+      "invalid_or_short": 115,
+      "unfinished": 21,
+      "duplicate": 22
+    },
+    "2025-11": {
+      "records": 25846,
+      "outside": 20131,
+      "unsupported": 133,
+      "used": 5192,
+      "mate": 150,
+      "unfinished": 29,
+      "duplicate": 26,
+      "invalid_or_short": 146,
+      "terminal": 39
+    },
+    "2025-12": {
+      "records": 25816,
+      "outside": 20084,
+      "unsupported": 161,
+      "used": 5127,
+      "mate": 158,
+      "invalid_or_short": 161,
+      "terminal": 56,
+      "duplicate": 46,
+      "unfinished": 23
+    },
+    "2026-01": {
+      "records": 26069,
+      "outside": 20336,
+      "unsupported": 122,
+      "used": 5219,
+      "duplicate": 47,
+      "invalid_or_short": 123,
+      "terminal": 43,
+      "mate": 159,
+      "unfinished": 20
+    }
+  },
+  "measured_sha256": "031c59d1aa6efa549dc88148471576637dd4dc25531f5c8f345a4746aa24c4b5",
+  "parameters": {
+    "offset": 0.018853323,
+    "slope": 0.8892596523,
+    "transform": "asinh(cp/250)"
+  },
+  "fit": {
+    "n": 15676,
+    "wins": 7584,
+    "draws": 651,
+    "mean_prediction": 0.4837968869616585,
+    "brier": 0.21123382233547827,
+    "constant_brier": 0.24973745912784406,
+    "bins": [
+      {
+        "start": 0.0,
+        "n": 156,
+        "wins": 13,
+        "average": 0.08583085745866807
+      },
+      {
+        "start": 0.1,
+        "n": 1320,
+        "wins": 160,
+        "average": 0.15459802372075923
+      },
+      {
+        "start": 0.2,
+        "n": 1555,
+        "wins": 433,
+        "average": 0.251410807413998
+      },
+      {
+        "start": 0.3,
+        "n": 1807,
+        "wins": 657,
+        "average": 0.3536399011446879
+      },
+      {
+        "start": 0.4,
+        "n": 3934,
+        "wins": 1826,
+        "average": 0.4571982108853027
+      },
+      {
+        "start": 0.5,
+        "n": 2986,
+        "wins": 1573,
+        "average": 0.5380763338227171
+      },
+      {
+        "start": 0.6,
+        "n": 1348,
+        "wins": 875,
+        "average": 0.647934989789305
+      },
+      {
+        "start": 0.7,
+        "n": 1324,
+        "wins": 982,
+        "average": 0.7495637206910062
+      },
+      {
+        "start": 0.8,
+        "n": 1077,
+        "wins": 913,
+        "average": 0.8456168871920645
+      },
+      {
+        "start": 0.9,
+        "n": 169,
+        "wins": 152,
+        "average": 0.9153140454712629
+      }
+    ],
+    "ece_10": 0.011643962457724418
+  },
+  "test": {
+    "n": 5219,
+    "wins": 2598,
+    "draws": 175,
+    "mean_prediction": 0.4867243324574345,
+    "brier": 0.21124591452212768,
+    "constant_brier": 0.25019113416590993,
+    "bins": [
+      {
+        "start": 0.0,
+        "n": 52,
+        "wins": 3,
+        "average": 0.08571386083540168
+      },
+      {
+        "start": 0.1,
+        "n": 401,
+        "wins": 56,
+        "average": 0.15614592039506797
+      },
+      {
+        "start": 0.2,
+        "n": 545,
+        "wins": 147,
+        "average": 0.25198060087258267
+      },
+      {
+        "start": 0.3,
+        "n": 647,
+        "wins": 261,
+        "average": 0.3527009967924053
+      },
+      {
+        "start": 0.4,
+        "n": 1276,
+        "wins": 583,
+        "average": 0.4578727900553745
+      },
+      {
+        "start": 0.5,
+        "n": 967,
+        "wins": 547,
+        "average": 0.538156001088208
+      },
+      {
+        "start": 0.6,
+        "n": 434,
+        "wins": 271,
+        "average": 0.6504854399411429
+      },
+      {
+        "start": 0.7,
+        "n": 436,
+        "wins": 322,
+        "average": 0.7491885967069065
+      },
+      {
+        "start": 0.8,
+        "n": 398,
+        "wins": 349,
+        "average": 0.8448093858592866
+      },
+      {
+        "start": 0.9,
+        "n": 63,
+        "wins": 59,
+        "average": 0.917176286025794
+      }
+    ],
+    "ece_10": 0.02075764648534706
+  }
+}
